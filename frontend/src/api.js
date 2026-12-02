@@ -34,6 +34,7 @@ export function buildAvailableSearchProviders(settings) {
   if (settings.brave_api_key_set) providers.push({ id: 'brave', name: 'Brave Search' });
   if (settings.tinyfish_api_key_set) providers.push({ id: 'tinyfish', name: 'TinyFish' });
   providers.push({ id: 'parallel', name: 'Parallel MCP' });
+  providers.push({ id: 'keenable', name: 'Keenable' });
   return providers;
 }
 

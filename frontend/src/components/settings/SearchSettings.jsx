@@ -44,6 +44,13 @@ export const SEARCH_PROVIDERS = [
         requiresKey: false,
         keyType: null,
     },
+    {
+        id: 'keenable',
+        name: 'Keenable',
+        description: 'Web search and article fetching with no API key (rate-limited per IP). Sends your search query and any article URLs selected for fetching to Keenable.',
+        requiresKey: false,
+        keyType: null,
+    },
 ];
 
 export default function SearchSettings({
