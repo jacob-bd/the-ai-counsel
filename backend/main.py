@@ -518,6 +518,10 @@ def _apply_search_env(settings: Settings, provider_override: Optional[str] = Non
         key = get_api_key("tinyfish")
         if key:
             os.environ["TINYFISH_API_KEY"] = key
+    elif provider == SearchProvider.SPECSTREAM:
+        key = get_api_key("specstream")
+        if key:
+            os.environ["SPECSTREAM_API_KEY"] = key
     return provider
 
 
@@ -1718,6 +1722,7 @@ class UpdateSettingsRequest(BaseModel):
     tavily_api_key: Optional[str] = None
     brave_api_key: Optional[str] = None
     tinyfish_api_key: Optional[str] = None
+    specstream_api_key: Optional[str] = None
     openrouter_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     anthropic_api_key: Optional[str] = None
@@ -1851,6 +1856,7 @@ async def disconnect_all_providers():
         "BRAVE_API_KEY",
         "SERPER_API_KEY",
         "TINYFISH_API_KEY",
+        "SPECSTREAM_API_KEY",
     ):
         os.environ.pop(env_name, None)
     payload = build_settings_response()
@@ -1954,6 +1960,11 @@ async def update_app_settings(request: UpdateSettingsRequest):
         updates["tinyfish_api_key"] = request.tinyfish_api_key
         if request.tinyfish_api_key:
             os.environ["TINYFISH_API_KEY"] = request.tinyfish_api_key
+
+    if request.specstream_api_key is not None:
+        updates["specstream_api_key"] = request.specstream_api_key
+        if request.specstream_api_key:
+            os.environ["SPECSTREAM_API_KEY"] = request.specstream_api_key
 
     if request.openrouter_api_key is not None:
         updates["openrouter_api_key"] = request.openrouter_api_key
@@ -2086,6 +2097,7 @@ async def update_app_settings(request: UpdateSettingsRequest):
         ("BRAVE_API_KEY", "brave"),
         ("SERPER_API_KEY", "serper"),
         ("TINYFISH_API_KEY", "tinyfish"),
+        ("SPECSTREAM_API_KEY", "specstream"),
     ):
         val = get_api_key(secret_id)
         if val:
@@ -2331,6 +2343,43 @@ async def test_tinyfish_api(request: TestTinyfishRequest):
                 return {"success": True, "message": "API key is valid"}
             elif response.status_code == 401 or response.status_code == 403:
                 return {"success": False, "message": "Invalid API key"}
+            else:
+                return {"success": False, "message": f"API error: {response.status_code}"}
+
+    except httpx.TimeoutException:
+        return {"success": False, "message": "Request timed out"}
+    except Exception as e:
+        return {"success": False, "message": str(e)}
+
+
+class TestSpecstreamRequest(BaseModel):
+    """Request to test SpecStream API key."""
+    api_key: str | None = None
+
+
+@app.post("/api/settings/test-specstream")
+async def test_specstream_api(request: TestSpecstreamRequest):
+    """Test SpecStream API key with a simple search."""
+    import httpx
+
+    api_key = resolve_api_key("specstream", request.api_key)
+    if not api_key:
+        return {"success": False, "message": "No API key provided or configured"}
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(
+                "https://api.specstream.ai/v1/web-search",
+                params={"q": "test", "num": 1, "speed": "fast"},
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+
+            if response.status_code == 200:
+                return {"success": True, "message": "API key is valid"}
+            elif response.status_code == 401 or response.status_code == 403:
+                return {"success": False, "message": "Invalid API key"}
+            elif response.status_code == 402:
+                return {"success": False, "message": "Out of credit"}
             else:
                 return {"success": False, "message": f"API error: {response.status_code}"}
 

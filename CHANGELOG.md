@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- SpecStream as an optional web search provider for Council and Advisors. Requires a SpecStream API key (`SPECSTREAM_API_KEY` or Settings → Search Providers) returns the best passages from each result page, and fetches top articles through the SpecStream Extract API.
+
 ## [0.15.0] - 2026-11-25
 
 ### Added
