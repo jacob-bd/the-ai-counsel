@@ -18,6 +18,7 @@ KNOWN_SECRET_IDS: List[str] = [
     "api:brave",
     "api:serper",
     "api:tinyfish",
+    "api:specstream",
     "oauth:xai-oauth",
     "oauth:openai-oauth",
     "oauth:github-copilot",
@@ -39,6 +40,7 @@ SETTINGS_FIELD_TO_SECRET_ID: Dict[str, str] = {
     "brave_api_key": "api:brave",
     "serper_api_key": "api:serper",
     "tinyfish_api_key": "api:tinyfish",
+    "specstream_api_key": "api:specstream",
 }
 
 SECRET_ID_TO_SETTINGS_FIELD: Dict[str, str] = {v: k for k, v in SETTINGS_FIELD_TO_SECRET_ID.items()}
@@ -58,6 +60,7 @@ ENV_OVERRIDES: Dict[str, str] = {
     "api:brave": "BRAVE_API_KEY",
     "api:serper": "SERPER_API_KEY",
     "api:tinyfish": "TINYFISH_API_KEY",
+    "api:specstream": "SPECSTREAM_API_KEY",
 }
 
 OAUTH_PROVIDER_IDS = ("xai-oauth", "openai-oauth", "github-copilot")

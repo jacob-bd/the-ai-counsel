@@ -44,6 +44,13 @@ export const SEARCH_PROVIDERS = [
         requiresKey: false,
         keyType: null,
     },
+    {
+        id: 'specstream',
+        name: 'SpecStream',
+        description: 'Web search that reads each result page and returns its best passages. Requires API key.',
+        requiresKey: true,
+        keyType: 'specstream',
+    },
 ];
 
 export default function SearchSettings({
@@ -78,6 +85,13 @@ export default function SearchSettings({
     isTestingTinyfish,
     tinyfishTestResult,
     setTinyfishTestResult,
+    // SpecStream
+    specstreamApiKey,
+    setSpecstreamApiKey,
+    handleTestSpecstream,
+    isTestingSpecstream,
+    specstreamTestResult,
+    setSpecstreamTestResult,
     // Other Settings
     fullContentResults,
     setFullContentResults,
@@ -301,6 +315,58 @@ export default function SearchSettings({
                                     style={{ marginTop: '8px', display: 'inline-block', fontSize: 'calc(12px * var(--font-scale))', color: '#60a5fa' }}
                                 >
                                     {t('Get free API key at')} agent.tinyfish.ai →
+                                </a>
+                            </div>
+                        )}
+
+                        {/* Inline API Key Input for SpecStream */}
+                        {selectedSearchProvider === 'specstream' && provider.id === 'specstream' && (
+                            <div className="inline-api-key-section">
+                                <div className="api-key-input-row">
+                                    <input
+                                        type="password"
+                                        placeholder={settings?.specstream_api_key_set ? '••••••••••••••••' : t('Enter SpecStream API key')}
+                                        value={specstreamApiKey}
+                                        onChange={e => {
+                                            setSpecstreamApiKey(e.target.value);
+                                            if (setSpecstreamTestResult) setSpecstreamTestResult(null);
+                                        }}
+                                        className={settings?.specstream_api_key_set && !specstreamApiKey ? 'key-configured' : ''}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="test-button"
+                                        onClick={handleTestSpecstream}
+                                        disabled={isTestingSpecstream || (!specstreamApiKey && !settings?.specstream_api_key_set)}
+                                    >
+                                        {isTestingSpecstream ? t('Testing...') : (settings?.specstream_api_key_set && !specstreamApiKey ? t('Retest') : t('Test'))}
+                                    </button>
+                                </div>
+                                {settings?.specstream_api_key_set && !specstreamApiKey && (
+                                    <div className="key-status set key-status-row">
+                                        <span>✓ {t('API key configured')}</span>
+                                        <button
+                                            type="button"
+                                            className="test-button danger"
+                                            onClick={() => onDisconnectSearchKey?.('specstream')}
+                                        >
+                                            {t('Disconnect')}
+                                        </button>
+                                    </div>
+                                )}
+                                {specstreamTestResult && (
+                                    <div className={`test-result ${specstreamTestResult.success ? 'success' : 'error'}`}>
+                                        {specstreamTestResult.success ? '✓' : '✗'} {t(specstreamTestResult.message)}
+                                    </div>
+                                )}
+                                <a
+                                    href="https://specstream.ai"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="api-key-link"
+                                    style={{ marginTop: '8px', display: 'inline-block', fontSize: 'calc(12px * var(--font-scale))', color: '#60a5fa' }}
+                                >
+                                    {t('Get API key at')} specstream.ai →
                                 </a>
                             </div>
                         )}

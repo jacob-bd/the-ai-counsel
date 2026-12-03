@@ -221,10 +221,13 @@ Ground your council's or advisors' responses in real-time information:
 | **Tavily** | API Key | Purpose-built for LLMs, rich content |
 | **Brave Search** | API Key | Privacy-focused, 2,000 free queries/month |
 | **Parallel MCP** | Free | Web search and article fetching with no API key |
+| **SpecStream** | API Key | Search results with the best passages read from each page |
 
 **Full Article Fetching**: Uses [Jina Reader](https://jina.ai/reader) for API-backed providers and Parallel's article fetch for Parallel MCP to extract full content from top search results (configurable 0–10 results).
 
 Choose **Parallel MCP** in Settings → Search Providers or the web search menu. This sends the search query and URLs selected for article fetching to Parallel. Set **Full Article Fetch** to 0 to use search excerpts alone. The app sends its name and version in the HTTP User-Agent so Parallel can measure aggregate free MCP usage.
+
+Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone.
 
 ### Temperature Controls
 

@@ -17,6 +17,8 @@ services:
       # Optional: TinyFish search API key (free tier, 5 req/min).
       # Get a key at https://agent.tinyfish.ai/api-keys
       TINYFISH_API_KEY: "${TINYFISH_API_KEY:-}"
+      # Optional: SpecStream search API key. Get a key at https://specstream.ai
+      SPECSTREAM_API_KEY: "${SPECSTREAM_API_KEY:-}"
     volumes:
       - ./data:/app/data
     restart: unless-stopped
