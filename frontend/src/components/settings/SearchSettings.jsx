@@ -44,6 +44,13 @@ export const SEARCH_PROVIDERS = [
         requiresKey: false,
         keyType: null,
     },
+    {
+        id: 'keenable',
+        name: 'Keenable',
+        description: 'Search and fetch pages without an API key. Keenable logs your query, which can include your full prompt, and any URLs sent for fetching.',
+        requiresKey: false,
+        keyType: null,
+    },
 ];
 
 export default function SearchSettings({
