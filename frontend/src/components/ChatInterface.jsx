@@ -129,7 +129,8 @@ export default function ChatInterface({
 }) {
     const { t } = useI18n();
     const [input, setInput] = useState('');
-    const [activeSearchProvider, setActiveSearchProvider] = useState(null);
+    const [selectedSearchProvider, setSelectedSearchProvider] = useState(null);
+    const activeSearchProvider = availableSearchProviders.find(p => p.id === selectedSearchProvider)?.id ?? null;
     const [searchPopoverOpen, setSearchPopoverOpen] = useState(false);
     const [documentPayload, setDocumentPayload] = useState({ documents: [], attachments: [], warnings: [] });
     const [documentsBusy, setDocumentsBusy] = useState(false);
@@ -205,6 +206,7 @@ export default function ChatInterface({
                     <div className="advisor-setup-scroll">
                         <AdvisorSetup
                             onStartDebate={onStartDebate}
+                            availableSearchProviders={availableSearchProviders}
                             isLoading={isLoading}
                         />
                     </div>
@@ -247,6 +249,7 @@ export default function ChatInterface({
                     <div className="advisor-setup-scroll">
                         <AdvisorSetup
                             onStartDebate={onStartDebate}
+                            availableSearchProviders={availableSearchProviders}
                             isLoading={isLoading}
                         />
                     </div>
@@ -407,7 +410,7 @@ export default function ChatInterface({
                                         <button
                                             type="button"
                                             className={`search-popover-option ${!activeSearchProvider ? 'search-popover-option--selected' : ''}`}
-                                            onClick={() => { setActiveSearchProvider(null); setSearchPopoverOpen(false); }}
+                                            onClick={() => { setSelectedSearchProvider(null); setSearchPopoverOpen(false); }}
                                         >
                                             <span className="search-popover-option-icon">✕</span>
                                             {t('Off')}
@@ -417,7 +420,7 @@ export default function ChatInterface({
                                                 key={p.id}
                                                 type="button"
                                                 className={`search-popover-option ${activeSearchProvider === p.id ? 'search-popover-option--selected' : ''}`}
-                                                onClick={() => { setActiveSearchProvider(p.id); setSearchPopoverOpen(false); }}
+                                                onClick={() => { setSelectedSearchProvider(p.id); setSearchPopoverOpen(false); }}
                                             >
                                                 <span className="search-popover-option-icon">🌐</span>
                                                 {p.name}

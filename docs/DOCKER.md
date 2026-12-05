@@ -167,6 +167,8 @@ BACKEND_HOST=https://api.example.com
 FRONTEND_HOST=https://council.example.com
 ```
 
+For optional web search credentials, Docker Compose forwards `KEENABLE_API_KEY` and `SPECSTREAM_API_KEY` from the shell or the Compose `.env` file. Keenable also works without a key. You can save a SpecStream key in Settings → Search Providers.
+
 Settings export/import/reset are admin endpoints because settings exports include plaintext API keys. If you need to use those Backup & Reset actions through a reverse proxy or from another device, set `LLM_COUNCIL_ADMIN_TOKEN` and send `Authorization: Bearer <token>` with those requests. Without the token, proxied external clients are rejected even though the reverse proxy connects to the backend over `127.0.0.1`.
 
 ---

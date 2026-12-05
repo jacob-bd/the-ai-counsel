@@ -222,12 +222,15 @@ Ground your council's or advisors' responses in real-time information:
 | **Brave Search** | API Key | Privacy-focused, 2,000 free queries/month |
 | **Parallel MCP** | Free | Web search and article fetching with no API key |
 | **Keenable** | Free | Web search and article fetching with no API key (rate-limited per IP); optional `KEENABLE_API_KEY` |
+| **SpecStream** | API Key | Search results with the best passages read from each page |
 
-**Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP and Keenable fetch articles through their own services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
+**Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP, Keenable, and SpecStream fetch articles through their own services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
 
 Choose **Parallel MCP** in Settings → Search Providers or the web search menu. This sends the search query and URLs selected for article fetching to Parallel. Set **Full Article Fetch** to 0 to use search excerpts alone. The app sends its name and version in the HTTP User-Agent so Parallel can measure aggregate free MCP usage.
 
 Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Docker Compose forwards this variable. Disconnect All switches Keenable to keyless search. Keenable logs search queries and fetched URLs under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
+
+Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone. SpecStream keeps search history by default and offers zero retention per API key ([security and retention](https://specstream.ai/security#what-we-keep-of-your-queries-and-pages)).
 
 ### Temperature Controls
 

@@ -19,6 +19,8 @@ services:
       TINYFISH_API_KEY: "${TINYFISH_API_KEY:-}"
       # Optional: Keenable account key. Public search works without it.
       KEENABLE_API_KEY: "${KEENABLE_API_KEY:-}"
+      # Optional: SpecStream search API key. Get a key at https://specstream.ai
+      SPECSTREAM_API_KEY: "${SPECSTREAM_API_KEY:-}"
     volumes:
       - ./data:/app/data
     restart: unless-stopped

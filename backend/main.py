@@ -22,7 +22,7 @@ from .council import generate_conversation_title, generate_search_query, stage1_
 from .config import get_chairman_model, get_council_models
 from .costs import build_advisor_cost_report, build_council_cost_report, build_iterative_debate_cost_report
 from .model_preflight import build_preflight_error_message, preflight_models
-from .search import perform_web_search, SearchProvider
+from .search import SPECSTREAM_API_URL, SearchProvider, perform_web_search
 from .settings import (
     get_settings,
     save_settings,
@@ -1718,6 +1718,7 @@ class UpdateSettingsRequest(BaseModel):
     tavily_api_key: Optional[str] = None
     brave_api_key: Optional[str] = None
     tinyfish_api_key: Optional[str] = None
+    specstream_api_key: Optional[str] = None
     openrouter_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     anthropic_api_key: Optional[str] = None
@@ -1954,6 +1955,9 @@ async def update_app_settings(request: UpdateSettingsRequest):
         updates["tinyfish_api_key"] = request.tinyfish_api_key
         if request.tinyfish_api_key:
             os.environ["TINYFISH_API_KEY"] = request.tinyfish_api_key
+
+    if request.specstream_api_key is not None:
+        updates["specstream_api_key"] = request.specstream_api_key
 
     if request.openrouter_api_key is not None:
         updates["openrouter_api_key"] = request.openrouter_api_key
@@ -2338,6 +2342,47 @@ async def test_tinyfish_api(request: TestTinyfishRequest):
         return {"success": False, "message": "Request timed out"}
     except Exception as e:
         return {"success": False, "message": str(e)}
+
+
+class TestSpecstreamRequest(BaseModel):
+    """Request to test SpecStream API key."""
+    api_key: str | None = None
+
+
+@app.post("/api/settings/test-specstream")
+async def test_specstream_api(request: TestSpecstreamRequest):
+    """Test SpecStream API key with a simple search."""
+    import httpx
+
+    api_key = resolve_api_key("specstream", request.api_key)
+    if not api_key:
+        return {"success": False, "message": "No API key provided or configured"}
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.post(
+                f"{SPECSTREAM_API_URL}/web-search",
+                json={"q": "test", "num": 1, "speed": "fast", "passages": True},
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+
+            if response.status_code == 200:
+                return {"success": True, "message": "API key is valid"}
+            elif response.status_code == 401:
+                return {"success": False, "message": "Invalid API key"}
+            elif response.status_code == 402:
+                return {"success": False, "message": "Out of credit or spending limit reached"}
+            elif response.status_code == 403:
+                return {"success": False, "message": "Check API key permissions or spending limit"}
+            elif response.status_code in (429, 503):
+                return {"success": False, "message": "Rate limit reached or service busy. Please try again shortly."}
+            else:
+                return {"success": False, "message": f"API error: {response.status_code}"}
+
+    except httpx.TimeoutException:
+        return {"success": False, "message": "Request timed out"}
+    except httpx.RequestError:
+        return {"success": False, "message": "Could not reach SpecStream"}
 
 
 class TestOpenRouterRequest(BaseModel):

@@ -44,6 +44,7 @@ export function countStoredCredentials(settings) {
   if (!settings) return 0;
   const flags = [
     'serper_api_key_set', 'tavily_api_key_set', 'brave_api_key_set', 'tinyfish_api_key_set',
+    'specstream_api_key_set',
     'openrouter_api_key_set', 'openai_api_key_set', 'anthropic_api_key_set', 'google_api_key_set',
     'mistral_api_key_set', 'deepseek_api_key_set', 'groq_api_key_set', 'nvidia_api_key_set',
     'opencode_api_key_set', 'custom_endpoint_api_key_set',

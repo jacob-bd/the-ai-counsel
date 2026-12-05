@@ -56,6 +56,7 @@ def build_settings_response(settings=None) -> Dict[str, Any]:
         "tavily_api_key_set": _key_set("api:tavily"),
         "brave_api_key_set": _key_set("api:brave"),
         "tinyfish_api_key_set": _key_set("api:tinyfish"),
+        "specstream_api_key_set": _key_set("api:specstream"),
         "openrouter_api_key_set": _key_set("api:openrouter"),
         "openai_api_key_set": _key_set("api:openai"),
         "anthropic_api_key_set": _key_set("api:anthropic"),

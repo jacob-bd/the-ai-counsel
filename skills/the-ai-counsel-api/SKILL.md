@@ -620,7 +620,7 @@ curl -X PUT http://localhost:8001/api/settings \
 |-------|---------|-------------|
 | `search_result_count` | `8` | Number of web search results to retrieve (5–15) |
 | `search_hybrid_mode` | `true` | DuckDuckGo: combine web + news results for better current-events coverage |
-| `full_content_results` | `3` | How many top results to fetch full article text (Jina Reader for API-backed providers, Parallel MCP's `web_fetch` for Parallel, Keenable's fetch for Keenable; 0 = disabled) |
+| `full_content_results` | `3` | Number of top articles to fetch. Parallel MCP, Keenable, and SpecStream use their own fetch APIs. Other providers with article fetching use Jina Reader. Set to 0 to disable. |
 
 **`enabled_providers` keys:** `openrouter`, `ollama`, `groq`, `direct` (master toggle for all direct), `custom`
 
@@ -653,6 +653,7 @@ curl -X PUT http://localhost:8001/api/settings \
 | Tavily | `tavily_api_key` |
 | Brave | `brave_api_key` |
 | Serper | `serper_api_key` |
+| SpecStream | `specstream_api_key` |
 
 Note: `GET /api/settings` returns `*_api_key_set` booleans for security — it never returns plaintext keys. `GET /api/settings/export` does return plaintext keys but is admin-gated: it only accepts requests from loopback, or from callers presenting `Authorization: Bearer $LLM_COUNCIL_ADMIN_TOKEN` when that env var is set. Do not invoke `/api/settings/export` automatically on behalf of a user; treat it as a manual administrative action.
 
@@ -929,7 +930,7 @@ print("Verdict:", result["verdict"]["content"])
 | `model_assignments` | object | No | — | Per-persona overrides: `{"skeptic": "openai:gpt-4.1"}` |
 | `max_rounds` | integer | No | `advisor_default_rounds` setting | Number of rounds (3–10) |
 | `web_search` | boolean | No | `false` | Enable web search context |
-| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable` |
+| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream` |
 
 Advisor response rows include `word_count`, `word_limit`, `word_limit_exceeded`, and optional `warning`. Exceeding the word limit is treated as guidance failure, not a model failure: the response is kept and surfaced with a warning.
 
@@ -1401,11 +1402,18 @@ curl -X PUT http://localhost:8001/api/settings \
   -H "Content-Type: application/json" \
   -d '{"search_provider": "keenable"}'
 
-# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable
+# Switch to SpecStream
+curl -X PUT http://localhost:8001/api/settings \
+  -H "Content-Type: application/json" \
+  -d '{"search_provider": "specstream", "specstream_api_key": "..."}'
+
+# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable, specstream
 # duckduckgo, parallel and keenable require no key
 ```
 
-Parallel MCP sends the processed search query and any article URLs selected by `full_content_results` to Parallel. Set `full_content_results` to `0` to use excerpts alone.
+Parallel MCP, Keenable, and SpecStream send the processed search query and the URLs selected by `full_content_results` to their respective services. Set `full_content_results` to `0` to use excerpts alone.
+
+For SpecStream, `GET /api/settings` reports `specstream_api_key_set`. Use `POST /api/settings/test-specstream` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key.
 
 ### Search Query Processing Mode
 

@@ -140,6 +140,9 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
   const [tinyfishApiKey, setTinyfishApiKey] = useState('');
   const [isTestingTinyfish, setIsTestingTinyfish] = useState(false);
   const [tinyfishTestResult, setTinyfishTestResult] = useState(null);
+  const [specstreamApiKey, setSpecstreamApiKey] = useState('');
+  const [isTestingSpecstream, setIsTestingSpecstream] = useState(false);
+  const [specstreamTestResult, setSpecstreamTestResult] = useState(null);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [showDisconnectAllConfirm, setShowDisconnectAllConfirm] = useState(false);
   const [disconnectAllBusy, setDisconnectAllBusy] = useState(false);
@@ -770,6 +773,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       tavily: () => { setTavilyApiKey(''); setTavilyTestResult(null); },
       brave: () => { setBraveApiKey(''); setBraveTestResult(null); },
       tinyfish: () => { setTinyfishApiKey(''); setTinyfishTestResult(null); },
+      specstream: () => { setSpecstreamApiKey(''); setSpecstreamTestResult(null); },
     };
     return handleDisconnectProviderKey({
       secretField: field,
@@ -918,6 +922,36 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       setTinyfishTestResult({ success: false, message: 'Test failed' });
     } finally {
       setIsTestingTinyfish(false);
+    }
+  };
+
+  const handleTestSpecstream = async () => {
+    if (!specstreamApiKey && !settings.specstream_api_key_set) {
+      setSpecstreamTestResult({ success: false, message: 'Please enter an API key first' });
+      return;
+    }
+    setIsTestingSpecstream(true);
+    setSpecstreamTestResult(null);
+    try {
+      const keyToTest = specstreamApiKey || null;
+      const result = await api.testSpecstreamKey(keyToTest);
+      setSpecstreamTestResult(result);
+
+      // Auto-save API key AND provider selection if validation succeeds
+      if (result.success && specstreamApiKey) {
+        await api.updateSettings({
+          specstream_api_key: specstreamApiKey,
+          search_provider: 'specstream'
+        });
+        setSpecstreamApiKey('');
+        await loadSettings();
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 3000);
+      }
+    } catch {
+      setSpecstreamTestResult({ success: false, message: 'Test failed' });
+    } finally {
+      setIsTestingSpecstream(false);
     }
   };
 
@@ -1102,6 +1136,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       setBraveTestResult(null);
       setSerperTestResult(null);
       setTinyfishTestResult(null);
+      setSpecstreamTestResult(null);
       setRelayImportMessage(null);
       resetCustomEndpointLocalState();
       setOpenrouterApiKey('');
@@ -1572,6 +1607,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       setBraveTestResult(null);
       setSerperTestResult(null);
       setTinyfishTestResult(null);
+      setSpecstreamTestResult(null);
       await loadSettings();
       await loadModels();
       // Update local list — do not re-discover (avoids another macOS Keychain prompt storm).
@@ -2002,6 +2038,13 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
                 isTestingTinyfish={isTestingTinyfish}
                 tinyfishTestResult={tinyfishTestResult}
                 setTinyfishTestResult={setTinyfishTestResult}
+                // SpecStream
+                specstreamApiKey={specstreamApiKey}
+                setSpecstreamApiKey={setSpecstreamApiKey}
+                handleTestSpecstream={handleTestSpecstream}
+                isTestingSpecstream={isTestingSpecstream}
+                specstreamTestResult={specstreamTestResult}
+                setSpecstreamTestResult={setSpecstreamTestResult}
                 // Other Settings
                 fullContentResults={fullContentResults}
                 setFullContentResults={setFullContentResults}
@@ -2162,7 +2205,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
                   <p><strong>{t('This will clear:')}</strong></p>
                   <ul style={{ margin: '12px 0', lineHeight: '1.8' }}>
                     <li>{t('OpenRouter, Groq, OpenCode, and direct provider keys')}</li>
-                    <li>{t('Search provider keys (Tavily, Brave, Serper, TinyFish)')}</li>
+                    <li>{t('Search provider keys (Tavily, Brave, Serper, TinyFish, SpecStream)')}</li>
                     <li>{t('Subscription OAuth (xAI, ChatGPT, Copilot)')}</li>
                     <li>{t('Custom endpoint URL / name')}</li>
                     <li>{t('Provider toggles → all disabled')}</li>

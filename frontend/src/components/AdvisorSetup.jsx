@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import { api, buildAvailableSearchProviders } from '../api';
+import { api } from '../api';
 import SearchableModelSelect from './SearchableModelSelect';
 import { getShortModelName } from '../utils/modelHelpers';
 import { filterOAuthModels, OAUTH_PROVIDERS } from '../constants/oauthProviders';
@@ -157,6 +157,7 @@ function getAdvisorModelSources(settings) {
 
 export default function AdvisorSetup({
   onStartDebate,
+  availableSearchProviders,
   isLoading = false,
 }) {
   const { t } = useI18n();
@@ -176,7 +177,7 @@ export default function AdvisorSetup({
   const [editSaving, setEditSaving] = useState(false);
   const [editError, setEditError] = useState(null);
   const [searchProvider, setSearchProvider] = useState(null);
-  const [availableSearchProviders, setAvailableSearchProviders] = useState([{ id: 'duckduckgo', name: 'DuckDuckGo' }]);
+  const activeSearchProvider = availableSearchProviders.find(p => p.id === searchProvider);
   const [searchPopoverOpen, setSearchPopoverOpen] = useState(false);
   const searchPopoverRef = useRef(null);
   const [question, setQuestion] = useState('');
@@ -221,8 +222,6 @@ export default function AdvisorSetup({
           api.getSettings(),
         ]);
         setPersonas(personasResult);
-
-        setAvailableSearchProviders(buildAvailableSearchProviders(settings));
 
         const loadSources = getAdvisorModelSources(settings);
         const ollamaUrl = settings.ollama_base_url || 'http://localhost:11434';
@@ -695,7 +694,7 @@ export default function AdvisorSetup({
       tiebreakerModel: modelMode === 'simple' ? chosenModel : (tiebreakerModel || null),
       modelAssignments: modelMode === 'advanced' ? modelAssignments : null,
       maxRounds: rounds,
-      searchProvider,
+      searchProvider: activeSearchProvider?.id ?? null,
       documents: documentPayload.documents || [],
       attachments: documentPayload.attachments || [],
     };
@@ -786,20 +785,20 @@ export default function AdvisorSetup({
             <span className="advisor-setup__config-label">{t('Web Search')}</span>
             <button
               type="button"
-              className={`advisor-setup__search-btn ${searchProvider ? 'advisor-setup__search-btn--active' : ''}`}
+              className={`advisor-setup__search-btn ${activeSearchProvider ? 'advisor-setup__search-btn--active' : ''}`}
               onClick={() => setSearchPopoverOpen((v) => !v)}
               aria-haspopup="listbox"
               aria-expanded={searchPopoverOpen}
             >
               <span>🌐</span>
-              <span>{searchProvider ? (availableSearchProviders.find(p => p.id === searchProvider)?.name || searchProvider) : t('Off')}</span>
+              <span>{activeSearchProvider?.name ?? t('Off')}</span>
               <span className="advisor-setup__search-chevron">›</span>
             </button>
             {searchPopoverOpen && (
               <div className="advisor-setup__search-popover" role="listbox">
                 <button
                   type="button"
-                  className={`advisor-setup__search-option ${!searchProvider ? 'advisor-setup__search-option--selected' : ''}`}
+                  className={`advisor-setup__search-option ${!activeSearchProvider ? 'advisor-setup__search-option--selected' : ''}`}
                   onClick={() => { setSearchProvider(null); setSearchPopoverOpen(false); }}
                 >
                   <span>✕</span> {t('Off')}
@@ -808,7 +807,7 @@ export default function AdvisorSetup({
                   <button
                     key={p.id}
                     type="button"
-                    className={`advisor-setup__search-option ${searchProvider === p.id ? 'advisor-setup__search-option--selected' : ''}`}
+                    className={`advisor-setup__search-option ${activeSearchProvider?.id === p.id ? 'advisor-setup__search-option--selected' : ''}`}
                     onClick={() => { setSearchProvider(p.id); setSearchPopoverOpen(false); }}
                   >
                     <span>🌐</span> {p.name}

@@ -51,6 +51,13 @@ export const SEARCH_PROVIDERS = [
         requiresKey: false,
         keyType: null,
     },
+    {
+        id: 'specstream',
+        name: 'SpecStream',
+        description: 'Requires an API key. SpecStream receives your query, which can include your full prompt, and any URLs sent for fetching. Search history is saved unless zero retention is enabled on your key.',
+        requiresKey: true,
+        keyType: 'specstream',
+    },
 ];
 
 export default function SearchSettings({
@@ -85,6 +92,13 @@ export default function SearchSettings({
     isTestingTinyfish,
     tinyfishTestResult,
     setTinyfishTestResult,
+    // SpecStream
+    specstreamApiKey,
+    setSpecstreamApiKey,
+    handleTestSpecstream,
+    isTestingSpecstream,
+    specstreamTestResult,
+    setSpecstreamTestResult,
     // Other Settings
     fullContentResults,
     setFullContentResults,
@@ -311,6 +325,59 @@ export default function SearchSettings({
                                 </a>
                             </div>
                         )}
+
+                        {/* Inline API Key Input for SpecStream */}
+                        {selectedSearchProvider === 'specstream' && provider.id === 'specstream' && (
+                            <div className="inline-api-key-section">
+                                <div className="api-key-input-row">
+                                    <input
+                                        type="password"
+                                        aria-label={t('SpecStream API key')}
+                                        placeholder={settings?.specstream_api_key_set ? '••••••••••••••••' : t('Enter SpecStream API key')}
+                                        value={specstreamApiKey}
+                                        onChange={e => {
+                                            setSpecstreamApiKey(e.target.value);
+                                            if (setSpecstreamTestResult) setSpecstreamTestResult(null);
+                                        }}
+                                        className={settings?.specstream_api_key_set && !specstreamApiKey ? 'key-configured' : ''}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="test-button"
+                                        onClick={handleTestSpecstream}
+                                        disabled={isTestingSpecstream || (!specstreamApiKey && !settings?.specstream_api_key_set)}
+                                    >
+                                        {isTestingSpecstream ? t('Testing...') : (settings?.specstream_api_key_set && !specstreamApiKey ? t('Retest') : t('Test'))}
+                                    </button>
+                                </div>
+                                {settings?.specstream_api_key_set && !specstreamApiKey && (
+                                    <div className="key-status set key-status-row">
+                                        <span>✓ {t('API key configured')}</span>
+                                        <button
+                                            type="button"
+                                            className="test-button danger"
+                                            onClick={() => onDisconnectSearchKey?.('specstream')}
+                                        >
+                                            {t('Disconnect')}
+                                        </button>
+                                    </div>
+                                )}
+                                {specstreamTestResult && (
+                                    <div className={`test-result ${specstreamTestResult.success ? 'success' : 'error'}`}>
+                                        {specstreamTestResult.success ? '✓' : '✗'} {t(specstreamTestResult.message)}
+                                    </div>
+                                )}
+                                <a
+                                    href="https://specstream.ai"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="api-key-link"
+                                    style={{ marginTop: '8px', display: 'inline-block', fontSize: 'calc(12px * var(--font-scale))', color: '#60a5fa' }}
+                                >
+                                    {t('Get API key at')} specstream.ai →
+                                </a>
+                            </div>
+                        )}
                     </div>
                 ))}
             </div>
@@ -318,7 +385,7 @@ export default function SearchSettings({
             <div className="full-content-section">
                 <label>{t('Full Article Fetch')}</label>
                 <p className="setting-description">
-                    {t('Fetch article text for the top search results. Parallel MCP uses Parallel for article fetching.')}
+                    {t('Fetch article text for the top search results.')}
                     <strong> {t('Set to 0 to disable.')}</strong>
                 </p>
                 <div className="full-content-input-row">

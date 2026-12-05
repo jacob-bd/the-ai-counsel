@@ -18,7 +18,7 @@ The file store is **not** encrypted — anyone who can read the file can read th
 ## What is stored
 
 - LLM API keys (OpenRouter, Groq, OpenCode, OpenAI, Anthropic, Google, …)
-- Search provider keys (Tavily, Brave, Serper, TinyFish)
+- Search provider keys (Tavily, Brave, Serper, TinyFish, SpecStream). Keenable reads its optional key from `KEENABLE_API_KEY`; Disconnect All suppresses it and switches Keenable to keyless search.
 - Custom endpoint API key
 - Subscription OAuth blobs (xAI SuperGrok, ChatGPT Plus/Pro, GitHub Copilot)
 

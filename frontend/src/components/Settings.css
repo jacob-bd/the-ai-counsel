@@ -302,6 +302,10 @@
   gap: 8px;
 }
 
+.api-key-input-row input {
+  min-width: 0;
+}
+
 /* Reuse input styles */
 .inline-api-key-section input,
 .api-key-section input {

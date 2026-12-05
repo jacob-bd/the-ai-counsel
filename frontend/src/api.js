@@ -35,6 +35,7 @@ export function buildAvailableSearchProviders(settings) {
   if (settings.tinyfish_api_key_set) providers.push({ id: 'tinyfish', name: 'TinyFish' });
   providers.push({ id: 'parallel', name: 'Parallel MCP' });
   providers.push({ id: 'keenable', name: 'Keenable' });
+  if (settings.specstream_api_key_set) providers.push({ id: 'specstream', name: 'SpecStream' });
   return providers;
 }
 
@@ -209,6 +210,23 @@ export const api = {
    */
   async testBraveKey(apiKey) {
     const response = await fetch(`${API_BASE}/api/settings/test-brave`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ api_key: apiKey }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to test API key');
+    }
+    return response.json();
+  },
+
+  /**
+   * Test SpecStream API key.
+   */
+  async testSpecstreamKey(apiKey) {
+    const response = await fetch(`${API_BASE}/api/settings/test-specstream`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
