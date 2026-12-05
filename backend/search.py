@@ -20,6 +20,8 @@ from mcp.client.streamable_http import streamable_http_client
 from mcp.types import Implementation
 from the_ai_counsel_mcp import __version__
 
+from .credentials import get_api_key
+
 logger = logging.getLogger(__name__)
 
 # Current year for temporal context
@@ -698,7 +700,7 @@ async def _search_keenable(query: str, max_results: int, full_content_results: i
     if not query or max_results <= 0:
         return ""
 
-    api_key = os.environ.get("KEENABLE_API_KEY", "").strip()
+    api_key = get_api_key("keenable")
     headers = {"User-Agent": f"the-ai-counsel/{__version__}"}
     if api_key:
         headers["X-API-Key"] = api_key

@@ -223,11 +223,11 @@ Ground your council's or advisors' responses in real-time information:
 | **Parallel MCP** | Free | Web search and article fetching with no API key |
 | **Keenable** | Free | Web search and article fetching with no API key (rate-limited per IP); optional `KEENABLE_API_KEY` |
 
-**Full Article Fetching**: Uses [Jina Reader](https://jina.ai/reader) for API-backed providers and Parallel's article fetch for Parallel MCP to extract full content from top search results (configurable 0–10 results).
+**Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP and Keenable fetch articles through their own services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
 
 Choose **Parallel MCP** in Settings → Search Providers or the web search menu. This sends the search query and URLs selected for article fetching to Parallel. Set **Full Article Fetch** to 0 to use search excerpts alone. The app sends its name and version in the HTTP User-Agent so Parallel can measure aggregate free MCP usage.
 
-Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Keenable logs requests under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
+Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Docker Compose forwards this variable. Disconnect All switches Keenable to keyless search. Keenable logs search queries and fetched URLs under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
 
 ### Temperature Controls
 

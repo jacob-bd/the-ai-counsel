@@ -275,7 +275,7 @@ export default {
   "Privacy-focused search. 2,000 free queries/month. Requires API key.": "重視隱私的搜尋服務。每月免費 2,000 次查詢，需要 API 金鑰。",
   "AI-powered search with free tier (5 req/min). Free API key, no credit card. Includes batch content fetching.": "AI 搜尋服務，提供免費方案（每分鐘 5 次請求）。免費 API 金鑰，無須信用卡，並支援批次擷取內容。",
   "Free web search with no API key. Sends your search query and any article URLs selected for fetching to Parallel.": "免費網路搜尋，無須 API 金鑰。搜尋查詢和選取擷取的文章網址會傳送給 Parallel。",
-  "Web search and article fetching with no API key (rate-limited per IP). Sends your search query and any article URLs selected for fetching to Keenable.": "網路搜尋與文章擷取，無須 API 金鑰（依 IP 限制頻率）。搜尋查詢和選取擷取的文章網址會傳送給 Keenable。",
+  "Search and fetch pages without an API key. Keenable logs your query, which can include your full prompt, and any URLs sent for fetching.": "無須 API 金鑰即可搜尋及擷取網頁。Keenable 會記錄搜尋查詢（可能包含完整提示詞）和送出擷取的網址。",
   "Enter Serper API key": "輸入 Serper API 金鑰",
   "Enter Tavily API key": "輸入 Tavily API 金鑰",
   "Enter Brave API key": "輸入 Brave API 金鑰",

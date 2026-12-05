@@ -102,3 +102,27 @@ async def test_search_error_falls_back_to_system_note():
     respx.post("https://api.keenable.ai/v1/search/public").mock(return_value=httpx.Response(429))
     out = await search.perform_web_search(QUERY, provider=search.SearchProvider.KEENABLE)
     assert out["results"].startswith("[System Note: Web search was attempted but failed.")
+
+
+@respx.mock
+async def test_disconnect_all_switches_keenable_to_keyless(monkeypatch, fake_keyring):
+    from fastapi.testclient import TestClient
+    from backend.main import app
+
+    monkeypatch.setenv("KEENABLE_API_KEY", "kn-test")
+    monkeypatch.delenv("LLM_COUNCIL_ADMIN_TOKEN", raising=False)
+    public = respx.post("https://api.keenable.ai/v1/search/public").mock(
+        return_value=httpx.Response(200, json=SEARCH_RESULTS)
+    )
+    keyed = respx.post("https://api.keenable.ai/v1/search").mock(
+        return_value=httpx.Response(200, json=SEARCH_RESULTS)
+    )
+
+    with TestClient(app, client=("127.0.0.1", 50000)) as http:
+        response = http.post("/api/settings/disconnect-all-providers")
+        assert response.status_code == 200
+
+    await search.perform_web_search(QUERY, provider=search.SearchProvider.KEENABLE, full_content_results=0)
+    assert not keyed.called
+    assert public.called
+    assert "X-API-Key" not in public.calls.last.request.headers
