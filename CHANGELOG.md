@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Keenable as an optional web search provider for Council and Advisors, with article fetching. Works without an API key; `KEENABLE_API_KEY` in the backend environment switches to your own key.
 
+### Thanks
+- Thanks to [@KGKallasmaa](https://github.com/KGKallasmaa) for contributing the Keenable search integration (PR [#31](https://github.com/jacob-bd/the-ai-counsel/pull/31)).
+
 ## [0.15.0] - 2026-11-25
 
 ### Added
