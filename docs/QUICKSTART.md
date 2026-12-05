@@ -152,7 +152,7 @@ Choose your deliberation type and depth:
 ## Next Steps
 
 - Explore **System Prompts** to customize model behavior
-- Choose a **Web Search** provider in Settings. Parallel MCP offers search and article fetching without an API key. SpecStream (API key) returns the best passages from each result page and fetches articles through its Extract API.
+- Choose a **Web Search** provider in Settings. Parallel MCP and Keenable offer search and article fetching without an API key. Keenable retains queries and fetched URLs under its default data policy. SpecStream requires an API key and fetches articles through its Extract API.
 - Adjust **Temperature** sliders for creativity control
 - **Export** your council config to share or backup
 - **Enable multi-round debate** — see [Council Debate Config Guide](COUNCIL-DEBATE-CONFIG.md) for a full walkthrough of critique modes, round settings, and real-world examples

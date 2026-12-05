@@ -224,6 +224,17 @@ async def test_set_search_provider_tinyfish_with_key(server):
 
 
 @pytest.mark.asyncio
+async def test_set_search_provider_keenable_rejects_api_key(server):
+    result = await server.call_tool("providers", {"action": "set_search",
+        "provider": "keenable",
+        "api_key": "kn-key",
+    })
+    text = get_text(result)
+    assert text.startswith("Error")
+    assert "KEENABLE_API_KEY" in text
+
+
+@pytest.mark.asyncio
 async def test_set_search_provider_specstream_with_key(server):
     with respx.mock:
         update = respx.put("http://test:8001/api/settings").mock(
@@ -244,7 +255,7 @@ async def test_set_search_provider_specstream_with_key(server):
 @pytest.mark.asyncio
 async def test_set_search_provider_valid_options(server):
     """All valid provider names should succeed (mocked backend)."""
-    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "specstream")
+    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream")
     for provider in valid_providers:
         with respx.mock:
             respx.put("http://test:8001/api/settings").mock(

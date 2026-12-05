@@ -22,7 +22,7 @@ from .council import generate_conversation_title, generate_search_query, stage1_
 from .config import get_chairman_model, get_council_models
 from .costs import build_advisor_cost_report, build_council_cost_report, build_iterative_debate_cost_report
 from .model_preflight import build_preflight_error_message, preflight_models
-from .search import perform_web_search, SearchProvider
+from .search import SPECSTREAM_API_URL, SearchProvider, perform_web_search
 from .settings import (
     get_settings,
     save_settings,
@@ -518,10 +518,6 @@ def _apply_search_env(settings: Settings, provider_override: Optional[str] = Non
         key = get_api_key("tinyfish")
         if key:
             os.environ["TINYFISH_API_KEY"] = key
-    elif provider == SearchProvider.SPECSTREAM:
-        key = get_api_key("specstream")
-        if key:
-            os.environ["SPECSTREAM_API_KEY"] = key
     return provider
 
 
@@ -1856,7 +1852,6 @@ async def disconnect_all_providers():
         "BRAVE_API_KEY",
         "SERPER_API_KEY",
         "TINYFISH_API_KEY",
-        "SPECSTREAM_API_KEY",
     ):
         os.environ.pop(env_name, None)
     payload = build_settings_response()
@@ -1963,8 +1958,6 @@ async def update_app_settings(request: UpdateSettingsRequest):
 
     if request.specstream_api_key is not None:
         updates["specstream_api_key"] = request.specstream_api_key
-        if request.specstream_api_key:
-            os.environ["SPECSTREAM_API_KEY"] = request.specstream_api_key
 
     if request.openrouter_api_key is not None:
         updates["openrouter_api_key"] = request.openrouter_api_key
@@ -2097,7 +2090,6 @@ async def update_app_settings(request: UpdateSettingsRequest):
         ("BRAVE_API_KEY", "brave"),
         ("SERPER_API_KEY", "serper"),
         ("TINYFISH_API_KEY", "tinyfish"),
-        ("SPECSTREAM_API_KEY", "specstream"),
     ):
         val = get_api_key(secret_id)
         if val:
@@ -2368,25 +2360,29 @@ async def test_specstream_api(request: TestSpecstreamRequest):
 
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
-            response = await client.get(
-                "https://api.specstream.ai/v1/web-search",
-                params={"q": "test", "num": 1, "speed": "fast"},
+            response = await client.post(
+                f"{SPECSTREAM_API_URL}/web-search",
+                json={"q": "test", "num": 1, "speed": "fast", "passages": True},
                 headers={"Authorization": f"Bearer {api_key}"},
             )
 
             if response.status_code == 200:
                 return {"success": True, "message": "API key is valid"}
-            elif response.status_code == 401 or response.status_code == 403:
+            elif response.status_code == 401:
                 return {"success": False, "message": "Invalid API key"}
             elif response.status_code == 402:
-                return {"success": False, "message": "Out of credit"}
+                return {"success": False, "message": "Out of credit or spending limit reached"}
+            elif response.status_code == 403:
+                return {"success": False, "message": "Check API key permissions or spending limit"}
+            elif response.status_code in (429, 503):
+                return {"success": False, "message": "Rate limit reached or service busy. Please try again shortly."}
             else:
                 return {"success": False, "message": f"API error: {response.status_code}"}
 
     except httpx.TimeoutException:
         return {"success": False, "message": "Request timed out"}
-    except Exception as e:
-        return {"success": False, "message": str(e)}
+    except httpx.RequestError:
+        return {"success": False, "message": "Could not reach SpecStream"}
 
 
 class TestOpenRouterRequest(BaseModel):

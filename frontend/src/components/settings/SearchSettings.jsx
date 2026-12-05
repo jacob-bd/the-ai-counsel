@@ -45,9 +45,16 @@ export const SEARCH_PROVIDERS = [
         keyType: null,
     },
     {
+        id: 'keenable',
+        name: 'Keenable',
+        description: 'Search and fetch pages without an API key. Keenable logs your query, which can include your full prompt, and any URLs sent for fetching.',
+        requiresKey: false,
+        keyType: null,
+    },
+    {
         id: 'specstream',
         name: 'SpecStream',
-        description: 'Web search that reads each result page and returns its best passages. Requires API key.',
+        description: 'Requires an API key. SpecStream receives your query, which can include your full prompt, and any URLs sent for fetching. Search history is saved unless zero retention is enabled on your key.',
         requiresKey: true,
         keyType: 'specstream',
     },
@@ -325,6 +332,7 @@ export default function SearchSettings({
                                 <div className="api-key-input-row">
                                     <input
                                         type="password"
+                                        aria-label={t('SpecStream API key')}
                                         placeholder={settings?.specstream_api_key_set ? '••••••••••••••••' : t('Enter SpecStream API key')}
                                         value={specstreamApiKey}
                                         onChange={e => {
@@ -377,7 +385,7 @@ export default function SearchSettings({
             <div className="full-content-section">
                 <label>{t('Full Article Fetch')}</label>
                 <p className="setting-description">
-                    {t('Fetch article text for the top search results. Parallel MCP uses Parallel for article fetching.')}
+                    {t('Fetch article text for the top search results.')}
                     <strong> {t('Set to 0 to disable.')}</strong>
                 </p>
                 <div className="full-content-input-row">

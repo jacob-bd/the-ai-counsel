@@ -948,7 +948,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
         setSuccess(true);
         setTimeout(() => setSuccess(false), 3000);
       }
-    } catch (err) {
+    } catch {
       setSpecstreamTestResult({ success: false, message: 'Test failed' });
     } finally {
       setIsTestingSpecstream(false);

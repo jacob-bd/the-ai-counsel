@@ -18,6 +18,7 @@ KNOWN_SECRET_IDS: List[str] = [
     "api:brave",
     "api:serper",
     "api:tinyfish",
+    "api:keenable",
     "api:specstream",
     "oauth:xai-oauth",
     "oauth:openai-oauth",
@@ -60,6 +61,7 @@ ENV_OVERRIDES: Dict[str, str] = {
     "api:brave": "BRAVE_API_KEY",
     "api:serper": "SERPER_API_KEY",
     "api:tinyfish": "TINYFISH_API_KEY",
+    "api:keenable": "KEENABLE_API_KEY",
     "api:specstream": "SPECSTREAM_API_KEY",
 }
 

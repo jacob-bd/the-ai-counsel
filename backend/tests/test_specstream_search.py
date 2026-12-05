@@ -1,5 +1,4 @@
 import json
-import os
 
 import httpx
 import pytest
@@ -55,7 +54,7 @@ def _reply():
 
 @respx.mock
 async def test_specstream_maps_passages_then_snippet(specstream_key):
-    route = respx.get(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
+    route = respx.post(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
     extract = respx.post(EXTRACT_URL)
 
     result = await search.perform_web_search(
@@ -64,10 +63,8 @@ async def test_specstream_maps_passages_then_snippet(specstream_key):
 
     request = route.calls.last.request
     assert request.headers["Authorization"] == "Bearer ss-test-key"
-    assert request.url.params["q"] == QUERY
-    assert request.url.params["num"] == "5"
-    assert request.url.params["speed"] == "fast"
-    assert request.url.params["passages"] == "true"
+    assert not request.url.query
+    assert json.loads(request.content) == {"q": QUERY, "num": 5, "speed": "fast", "passages": True}
     assert not extract.called
 
     text = result["results"]
@@ -85,7 +82,7 @@ async def test_specstream_maps_passages_then_snippet(specstream_key):
 
 @respx.mock
 async def test_specstream_fetches_top_pages_with_extract(specstream_key):
-    respx.get(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
+    respx.post(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
     extract = respx.post(EXTRACT_URL).mock(return_value=httpx.Response(200, json={
         "data": {"results": [
             {"url": FIRST_URL, "status": "ok", "title": "Voyager", "text": "Full NASA article text"},
@@ -103,7 +100,7 @@ async def test_specstream_fetches_top_pages_with_extract(specstream_key):
 
 @respx.mock
 async def test_specstream_keeps_passages_when_extract_fails(specstream_key):
-    respx.get(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
+    respx.post(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json=_reply()))
     respx.post(EXTRACT_URL).mock(return_value=httpx.Response(500, json={"error": {"code": "failed"}}))
 
     result = await search._search_specstream(QUERY, max_results=5, full_content_results=1)
@@ -113,7 +110,7 @@ async def test_specstream_keeps_passages_when_extract_fails(specstream_key):
 
 @respx.mock
 async def test_specstream_no_results(specstream_key):
-    respx.get(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json={"data": {"sources": [], "answer": None}}))
+    respx.post(SPECSTREAM_URL).mock(return_value=httpx.Response(200, json={"data": {"sources": [], "answer": None}}))
 
     result = await search._search_specstream(QUERY)
 
@@ -130,11 +127,18 @@ async def test_specstream_requires_key(monkeypatch):
 
 @pytest.mark.parametrize(
     ("status", "expected"),
-    [(401, "check your API key"), (402, "out of credit"), (429, "Rate limit")],
+    [
+        (401, "check your API key"),
+        (402, "out of credit"),
+        (403, "permissions or spending limit"),
+        (429, "Rate limit"),
+        (503, "Rate limit"),
+        (500, "Please try again"),
+    ],
 )
 @respx.mock
 async def test_specstream_http_errors(specstream_key, status, expected):
-    respx.get(SPECSTREAM_URL).mock(
+    respx.post(SPECSTREAM_URL).mock(
         return_value=httpx.Response(status, json={"error": {"code": "x", "message": "x", "details": {}}})
     )
 
@@ -155,9 +159,8 @@ def counsel_client(tmp_path, monkeypatch, fake_keyring):
     monkeypatch.setattr(main, "_ADMIN_TOKEN", "")
     monkeypatch.delenv("SPECSTREAM_API_KEY", raising=False)
     save_settings(Settings())
-    with TestClient(main.app) as client:
+    with TestClient(main.app, client=("127.0.0.1", 50000)) as client:
         yield client
-    os.environ.pop("SPECSTREAM_API_KEY", None)
 
 
 def test_settings_put_stores_specstream_key(counsel_client, tmp_path):
@@ -176,7 +179,7 @@ def test_settings_put_stores_specstream_key(counsel_client, tmp_path):
 
 def test_specstream_key_test_endpoint(counsel_client):
     with respx.mock:
-        route = respx.get(SPECSTREAM_URL).mock(
+        route = respx.post(SPECSTREAM_URL).mock(
             side_effect=[
                 httpx.Response(200, json={"data": {"sources": []}}),
                 httpx.Response(401, json={"error": {"code": "unauthorized", "message": "bad key"}}),
@@ -188,3 +191,22 @@ def test_specstream_key_test_endpoint(counsel_client):
     assert ok == {"success": True, "message": "API key is valid"}
     assert bad == {"success": False, "message": "Invalid API key"}
     assert route.calls[0].request.headers["Authorization"] == "Bearer ss-good"
+
+
+def test_reset_clears_saved_specstream_key(counsel_client):
+    response = counsel_client.put("/api/settings", json={"specstream_api_key": "ss-saved-key"})
+    assert response.json()["specstream_api_key_set"] is True
+
+    assert counsel_client.post("/api/settings/reset").status_code == 200
+
+    assert counsel_client.get("/api/settings").json()["specstream_api_key_set"] is False
+
+
+@respx.mock
+async def test_specstream_does_not_log_provider_error_body(specstream_key, caplog):
+    response = httpx.Response(503, text="provider echoed a private search query")
+    respx.post(SPECSTREAM_URL).mock(return_value=response)
+
+    await search._search_specstream(QUERY)
+
+    assert "private search query" not in caplog.text
