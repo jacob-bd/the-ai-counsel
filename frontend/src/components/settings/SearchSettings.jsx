@@ -58,6 +58,13 @@ export const SEARCH_PROVIDERS = [
         requiresKey: true,
         keyType: 'specstream',
     },
+    {
+        id: 'webrouter',
+        name: 'WebRouter',
+        description: 'Keyless search and article fetching. Nimble and Tavily may receive your search query and URLs selected for fetching.',
+        requiresKey: false,
+        keyType: null,
+    },
 ];
 
 export default function SearchSettings({
@@ -117,7 +124,9 @@ export default function SearchSettings({
         <section className="settings-section">
             <h3>{t('Web Search Provider')}</h3>
             <div className="provider-options">
-                {SEARCH_PROVIDERS.map(provider => (
+                {SEARCH_PROVIDERS.filter(provider => (
+                    provider.id !== 'webrouter' || settings?.webrouter_available || selectedSearchProvider === 'webrouter'
+                )).map(provider => (
                     <div key={provider.id} className={`provider-option-container ${selectedSearchProvider === provider.id ? 'selected' : ''}`}>
                         <label className="provider-option">
                             <input
@@ -125,6 +134,7 @@ export default function SearchSettings({
                                 name="search_provider"
                                 value={provider.id}
                                 checked={selectedSearchProvider === provider.id}
+                                disabled={provider.id === 'webrouter' && !settings?.webrouter_available}
                                 onChange={() => setSelectedSearchProvider(provider.id)}
                             />
                             <div className="provider-info">

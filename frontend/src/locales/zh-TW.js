@@ -275,6 +275,7 @@ export default {
   "Privacy-focused search. 2,000 free queries/month. Requires API key.": "重視隱私的搜尋服務。每月免費 2,000 次查詢，需要 API 金鑰。",
   "AI-powered search with free tier (5 req/min). Free API key, no credit card. Includes batch content fetching.": "AI 搜尋服務，提供免費方案（每分鐘 5 次請求）。免費 API 金鑰，無須信用卡，並支援批次擷取內容。",
   "Free web search with no API key. Sends your search query and any article URLs selected for fetching to Parallel.": "免費網路搜尋，無須 API 金鑰。搜尋查詢和選取擷取的文章網址會傳送給 Parallel。",
+  "Keyless search and article fetching. Nimble and Tavily may receive your search query and URLs selected for fetching.": "無須 API 金鑰即可搜尋及擷取文章。Nimble 和 Tavily 可能會收到您的搜尋查詢和選取擷取的網址。",
   "Search and fetch pages without an API key. Keenable logs your query, which can include your full prompt, and any URLs sent for fetching.": "無須 API 金鑰即可搜尋及擷取網頁。Keenable 會記錄搜尋查詢（可能包含完整提示詞）和送出擷取的網址。",
   "Requires an API key. SpecStream receives your query, which can include your full prompt, and any URLs sent for fetching. Search history is saved unless zero retention is enabled on your key.": "需要 API 金鑰。SpecStream 會接收搜尋查詢（可能包含完整提示詞）及送出擷取的網址。除非金鑰啟用零保留，否則搜尋紀錄會被保存。",
   "Enter Serper API key": "輸入 Serper API 金鑰",

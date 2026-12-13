@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.16.0] - 2026-12-05
 
 ### Added
+- Optional keyless WebRouter search and article fetching for Council and Advisors on Python 3.11+.
 - Keenable as an optional web search provider for Council and Advisors, with article fetching. Works without an API key; `KEENABLE_API_KEY` in the backend environment switches to your own key.
 - SpecStream as an optional web search provider for Council and Advisors. Requires a SpecStream API key (`SPECSTREAM_API_KEY` or Settings → Search Providers), returns the best passages from each result page, and fetches top articles through the SpecStream Extract API.
 

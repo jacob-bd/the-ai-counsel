@@ -20,6 +20,9 @@ dependencies = [
     "keyring>=25.7.0",
 ]
 
+[project.optional-dependencies]
+webrouter = ["webrouter==0.18.0; python_version >= '3.11'"]
+
 [project.scripts]
 the-ai-counsel-mcp = "the_ai_counsel_mcp.__main__:main"
 
