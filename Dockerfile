@@ -14,7 +14,12 @@ RUN groupadd --system appgroup \
 RUN pip install --no-cache-dir uv
 
 COPY pyproject.toml uv.lock README.md ./
-RUN uv sync --frozen --no-dev --no-install-project
+ARG INSTALL_WEBROUTER=0
+RUN if [ "$INSTALL_WEBROUTER" = "1" ]; then \
+        uv sync --frozen --no-dev --no-install-project --extra webrouter; \
+    else \
+        uv sync --frozen --no-dev --no-install-project; \
+    fi
 
 COPY frontend/package.json frontend/package-lock.json ./frontend/
 RUN cd frontend && npm ci

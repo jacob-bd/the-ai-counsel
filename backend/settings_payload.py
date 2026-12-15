@@ -8,6 +8,7 @@ from .credentials import get_availability, has_secret
 from .credentials.ids import SETTINGS_FIELD_TO_SECRET_ID
 from .credentials.upgrade import ensure_credentials_upgraded
 from .prompts import RESPONSE_LANGUAGE_DEFAULT, VALID_RESPONSE_LANGUAGES
+from .search import is_webrouter_available
 from .settings import get_settings
 
 
@@ -45,6 +46,7 @@ def build_settings_response(settings=None) -> Dict[str, Any]:
     avail = get_availability()
     return {
         "search_provider": settings.search_provider,
+        "webrouter_available": is_webrouter_available(),
         "search_keyword_extraction": settings.search_keyword_extraction,
         "search_result_count": settings.search_result_count,
         "search_hybrid_mode": settings.search_hybrid_mode,

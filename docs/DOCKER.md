@@ -31,6 +31,15 @@ cd the-ai-counsel
 docker compose up -d --build
 ```
 
+To enable the optional WebRouter search provider, build the image with the extra and then start it:
+
+```bash
+docker compose build --build-arg INSTALL_WEBROUTER=1
+docker compose up -d
+```
+
+Choose **WebRouter** under Settings → Search Providers after startup. Pass the same build argument each time you rebuild the image with WebRouter.
+
 The first build takes a few minutes (Python deps + frontend compile). Subsequent builds reuse the cache and are much faster.
 
 The rest of this guide uses `docker compose` commands (`logs`, `exec`, restarts) for consistency with that setup. If you're running the prebuilt image via `docker run` instead, swap `docker compose <cmd>` for `docker <cmd> the-ai-counsel` (the `--name` given above), e.g. `docker logs -f the-ai-counsel` instead of `docker compose logs -f`.
