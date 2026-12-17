@@ -428,7 +428,7 @@ Before committing a version bump, run `uv run python scripts/check_version_consi
 ## Future Enhancements
 
 - Model performance analytics over time
-- Export conversations to markdown/PDF
+- Export conversations as `.md` or `.pdf` files
 - Custom ranking criteria (beyond accuracy/insight)
 - Backend caching for repeated queries
 - Multiple custom endpoints support
