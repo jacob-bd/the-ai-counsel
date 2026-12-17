@@ -37,6 +37,7 @@ export function buildAvailableSearchProviders(settings) {
   providers.push({ id: 'keenable', name: 'Keenable' });
   if (settings.specstream_api_key_set) providers.push({ id: 'specstream', name: 'SpecStream' });
   if (settings.webrouter_available) providers.push({ id: 'webrouter', name: 'WebRouter' });
+  if (settings.supersearch_available) providers.push({ id: 'supersearch', name: 'SuperSearch (papers)' });
   return providers;
 }
 

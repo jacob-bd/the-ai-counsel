@@ -235,11 +235,12 @@ async def test_set_search_provider_keenable_rejects_api_key(server):
 
 
 @pytest.mark.asyncio
-async def test_set_search_provider_webrouter_rejects_api_key(server):
+@pytest.mark.parametrize("provider", ["WebRouter", "SuperSearch"])
+async def test_set_search_provider_rejects_api_key(server, provider):
     result = await server.call_tool("providers", {
-        "action": "set_search", "provider": "webrouter", "api_key": "test-key",
+        "action": "set_search", "provider": provider.lower(), "api_key": "test-key",
     })
-    assert get_text(result) == "Error: WebRouter uses keyless access here. Omit api_key."
+    assert get_text(result) == f"Error: {provider} uses keyless access here. Omit api_key."
 
 
 @pytest.mark.asyncio
@@ -263,7 +264,7 @@ async def test_set_search_provider_specstream_with_key(server):
 @pytest.mark.asyncio
 async def test_set_search_provider_valid_options(server):
     """All valid provider names should succeed (mocked backend)."""
-    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter")
+    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter", "supersearch")
     for provider in valid_providers:
         with respx.mock:
             respx.put("http://test:8001/api/settings").mock(
@@ -277,7 +278,7 @@ async def test_set_search_provider_valid_options(server):
 # ── Extended configure_council tests ────────────────────────────────────────
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("provider", ["parallel", "webrouter"])
+@pytest.mark.parametrize("provider", ["parallel", "webrouter", "supersearch"])
 async def test_configure_council_with_keyless_search(server, provider):
     with respx.mock:
         update = respx.put("http://test:8001/api/settings").mock(

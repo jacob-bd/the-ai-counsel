@@ -60,8 +60,17 @@ export const SEARCH_PROVIDERS = [
     },
     {
         id: 'webrouter',
+        availabilityKey: 'webrouter_available',
         name: 'WebRouter',
         description: 'Keyless search and article fetching. Nimble and Tavily may receive your search query and URLs selected for fetching.',
+        requiresKey: false,
+        keyType: null,
+    },
+    {
+        id: 'supersearch',
+        availabilityKey: 'supersearch_available',
+        name: 'SuperSearch (papers)',
+        description: 'Sends your query, which may include your full prompt, to arXiv and Semantic Scholar. Returns paper excerpts and source status without fetching articles.',
         requiresKey: false,
         keyType: null,
     },
@@ -119,13 +128,14 @@ export default function SearchSettings({
     onDisconnectSearchKey,
 }) {
     const { t } = useI18n();
+    const isAvailable = provider => !provider.availabilityKey || settings?.[provider.availabilityKey];
 
     return (
         <section className="settings-section">
             <h3>{t('Web Search Provider')}</h3>
             <div className="provider-options">
                 {SEARCH_PROVIDERS.filter(provider => (
-                    provider.id !== 'webrouter' || settings?.webrouter_available || selectedSearchProvider === 'webrouter'
+                    isAvailable(provider) || selectedSearchProvider === provider.id
                 )).map(provider => (
                     <div key={provider.id} className={`provider-option-container ${selectedSearchProvider === provider.id ? 'selected' : ''}`}>
                         <label className="provider-option">
@@ -134,7 +144,7 @@ export default function SearchSettings({
                                 name="search_provider"
                                 value={provider.id}
                                 checked={selectedSearchProvider === provider.id}
-                                disabled={provider.id === 'webrouter' && !settings?.webrouter_available}
+                                disabled={!isAvailable(provider)}
                                 onChange={() => setSelectedSearchProvider(provider.id)}
                             />
                             <div className="provider-info">
@@ -392,7 +402,7 @@ export default function SearchSettings({
                 ))}
             </div>
 
-            <div className="full-content-section">
+            {selectedSearchProvider !== 'supersearch' && <div className="full-content-section">
                 <label>{t('Full Article Fetch')}</label>
                 <p className="setting-description">
                     {t('Fetch article text for the top search results.')}
@@ -409,7 +419,7 @@ export default function SearchSettings({
                     />
                     <span className="full-content-value">{t('{count} results', { count: fullContentResults })}</span>
                 </div>
-            </div>
+            </div>}
 
             {/* DuckDuckGo-specific optimization settings */}
             {selectedSearchProvider === 'duckduckgo' && (

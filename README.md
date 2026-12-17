@@ -224,6 +224,7 @@ Ground your council's or advisors' responses in real-time information:
 | **Keenable** | Free | Web search and article fetching with no API key (rate-limited per IP); optional `KEENABLE_API_KEY` |
 | **SpecStream** | API Key | Search results with the best passages read from each page |
 | **WebRouter** | Keyless | Optional search and article fetching with fallback between Nimble and Tavily |
+| **SuperSearch** | Keyless | Paper excerpts and source status from arXiv and Semantic Scholar |
 
 **Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP, Keenable, SpecStream, and WebRouter fetch articles through their selected services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
 
@@ -234,6 +235,10 @@ Choose **Keenable** the same way. It sends the search query and the URLs selecte
 **WebRouter** is available with the optional extra on Python 3.11 or later. Run `uv sync --extra webrouter` with Python 3.11+ (or build the [Docker image with WebRouter](docs/DOCKER.md#build-from-source-instead)), then choose **WebRouter** in Settings → Search Providers or the web search menu.
 
 When web search uses WebRouter, Nimble and Tavily may receive the search query, which can include your full prompt, and any URLs selected by **Full Article Fetch**. WebRouter tries Nimble first and falls back to Tavily for search and extraction. Both calls use keyless access, and an unavailable article keeps its search excerpt. Set **Full Article Fetch** to 0 to send only the query.
+
+For paper searches, run `uv sync --extra supersearch` (or [build with Docker](docs/DOCKER.md#build-from-source-instead)), restart the backend, then select **SuperSearch (papers)** in Settings → Search Providers or the web search menu. Results alternate between arXiv and Semantic Scholar up to the configured limit. Expand Web Search to see each index’s status. If one misses the 15-second deadline, the other index’s results remain available.
+
+Use only public queries. Both indexes may receive your full prompt. The conversation can retain the query and search results, and errors may include query URLs in backend logs. This provider uses paper excerpts only, skips **Full Article Fetch** and does not use SuperSearch’s shared web cache.
 
 Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone. SpecStream keeps search history by default and offers zero retention per API key ([security and retention](https://specstream.ai/security#what-we-keep-of-your-queries-and-pages)).
 
