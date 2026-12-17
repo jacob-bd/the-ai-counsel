@@ -13,7 +13,7 @@ def register(server, base_url: str) -> None:
     """Register council_settings tool."""
 
     @server.tool(description=(
-        "Manage council configuration. action: 'get' (current config + presets), "
+        "Manage council configuration. action: 'get' (current config, read-only supersearch_available and presets), "
         "'update' (members/chairman/temps/mode/prompts/search/debate/provider toggles/display), "
         "'list_presets', 'save_preset', 'delete_preset', 'set_default_preset'. "
         "save_preset requires preset_name + council_models; optional chairman_model, "
@@ -69,6 +69,7 @@ def register(server, base_url: str) -> None:
                         "stage2_temperature": settings.get("stage2_temperature"),
                         "execution_mode": settings.get("execution_mode"),
                         "search_provider": settings.get("search_provider"),
+                        "supersearch_available": settings.get("supersearch_available") is True,
                         "search_keyword_extraction": settings.get("search_keyword_extraction"),
                         "search_result_count": settings.get("search_result_count"),
                         "search_hybrid_mode": settings.get("search_hybrid_mode"),

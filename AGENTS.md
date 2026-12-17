@@ -334,7 +334,7 @@ Parallel MCP sends the processed search query to `web_search` and uses `web_fetc
 
 SpecStream sends the processed search query in a JSON body to `POST https://api.specstream.ai/v1/web-search` with passages enabled and its configured API key and uses `POST /v1/extract` for the top URLs when the fetch count is above zero. Search passages remain available if article fetching fails.
 
-SuperSearch sends the processed query to arXiv and Semantic Scholar. It supplies paper excerpts and source status without using Full Article Fetch. Run `uv run --extra supersearch pytest backend/tests/test_supersearch.py` to exercise the optional SDK offline.
+SuperSearch sends the processed query to arXiv and Semantic Scholar. It supplies paper excerpts and source status without using Full Article Fetch. Check the read-only `supersearch_available` flag in `GET /api/settings` or MCP `council_settings` (`get`). Choose the provider from the Council globe menu or Advisor Setup to enable search in the UI. Run `uv run --extra supersearch pytest backend/tests/test_supersearch.py` to exercise the optional SDK offline.
 
 **Search Query Processing**:
 - **Direct** (default): Send exact query to search engine

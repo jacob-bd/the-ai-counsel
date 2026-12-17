@@ -541,7 +541,8 @@ Key fields returned:
 - `council_models` — list of model IDs in the council
 - `chairman_model` — model that synthesizes the final answer
 - `execution_mode` — `"full"` / `"chat_ranking"` / `"chat_only"` (persisted; omitted from some GET responses — use export for full blob)
-- `search_provider` — active search provider
+- `search_provider` — default provider for requests with `web_search: true`
+- `supersearch_available` — read-only boolean indicating whether the backend has the SuperSearch package installed
 - `enabled_providers` — global provider toggles (`openrouter`, `ollama`, `groq`, `direct`, `custom`) — apply to all model pickers (Council, Advisors, Settings)
 - `direct_provider_toggles` — per-direct-provider toggles (also global)
 - `date_format` — display date format (`"auto"`, `"MM/DD/YYYY"`, `"DD/MM/YYYY"`, `"YYYY-MM-DD"`)

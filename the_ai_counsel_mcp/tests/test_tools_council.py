@@ -115,6 +115,7 @@ async def test_get_council_config(server):
         assert "anthropic:claude-sonnet-4" in text
         assert "duckduckgo" in text
         data = get_json(result)
+        assert data["supersearch_available"] is False  # Older backend without the flag
         assert data["search_result_count"] == 8
         assert data["search_hybrid_mode"] is True
         assert data["full_content_results"] == 3
@@ -122,6 +123,22 @@ async def test_get_council_config(server):
         assert data["title_prompt"] == "Title prompt"
         assert data["query_prompt"] == "Query prompt"
         assert "council_presets" in data
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("available", [True, False])
+async def test_supersearch_availability_is_read_only(server, available):
+    tool = next(t for t in await server.list_tools() if t.name == "council_settings")
+    assert "supersearch_available" not in tool.inputSchema["properties"]
+    with respx.mock:
+        respx.get("http://test:8001/api/settings").respond(200, json={
+            "search_provider": "supersearch",
+            "supersearch_available": available,
+        })
+        result = await server.call_tool("council_settings", {"action": "get"})
+        config = get_json(result)
+        assert config["search_provider"] == "supersearch"
+        assert config["supersearch_available"] is available
 
 
 @pytest.mark.asyncio

@@ -250,7 +250,7 @@ Manage council configuration and presets.
 | `response_language` | string | `update` | Council/advisor response language (see `valid_response_languages` on `get`) |
 | `font_size` | string | `get`, `update` | Global UI text scale: `default` (110%) or `large` (150%) |
 
-**`get` response includes:** `council_models`, `chairman_model`, temperatures, `execution_mode`, search settings, debate settings, `date_format`, `response_language`, `font_size`, `valid_response_languages`, title/query prompts, and `council_presets`.
+**`get` response includes:** `council_models`, `chairman_model`, temperatures, `execution_mode`, search settings (including the read-only boolean `supersearch_available`), debate settings, `date_format`, `response_language`, `font_size`, `valid_response_languages`, title/query prompts, and `council_presets`.
 
 **`update` success:**
 ```json
@@ -338,7 +338,7 @@ If settings fetch fails while backend is up: includes `"settings_error": "..."`.
 
 **`set_search` valid providers:** `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `webrouter`, `supersearch`. Omit `api_key` for SuperSearch, WebRouter, Parallel MCP or Keenable (Keenable reads an optional `KEENABLE_API_KEY` from the backend environment). WebRouter requires the backend's optional extra on Python 3.11+.
 
-For paper excerpts, install the backend's `supersearch` extra and restart before using `{"action":"set_search","provider":"supersearch"}`. Both arXiv and Semantic Scholar may receive the full prompt. Use public queries only.
+For paper excerpts, [check availability](EXAMPLES.md#check-paper-search-availability) with `council_settings` before using `{"action":"set_search","provider":"supersearch"}`. Both arXiv and Semantic Scholar may receive the full prompt. Use public queries only.
 
 **`set_search` query processing mode** — set `search_keyword_extraction` via `council_settings` `update`:
 

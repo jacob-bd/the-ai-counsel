@@ -9,10 +9,18 @@ from fastapi.testclient import TestClient
 from backend import main, search, storage
 
 
-async def test_supersearch_missing_extra(monkeypatch):
-    monkeypatch.setattr(search, "is_supersearch_available", lambda: False)
-    result = await search.perform_web_search("Voyager", provider=search.SearchProvider.SUPERSEARCH)
-    assert "optional supersearch extra" in result["results"]
+async def test_supersearch_missing_extra(monkeypatch, fake_keyring):
+    monkeypatch.setattr(search, "find_spec", lambda name: None)
+    fallback = AsyncMock()
+    monkeypatch.setattr(search, "_search_duckduckgo", fallback)
+    with TestClient(main.app) as client:
+        assert client.put("/api/settings", json={"search_provider": "supersearch"}).status_code == 200
+        settings = client.get("/api/settings").json()
+        assert settings["search_provider"] == "supersearch"
+        assert settings["supersearch_available"] is False
+    context, _, _ = await main._fetch_search_context("Voyager", main.get_settings())
+    assert "optional supersearch extra" in context
+    fallback.assert_not_awaited()
 
 
 @pytest.fixture
