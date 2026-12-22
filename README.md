@@ -232,11 +232,23 @@ Choose **Parallel MCP** in Settings → Search Providers or the web search menu.
 
 Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Docker Compose forwards this variable. Disconnect All switches Keenable to keyless search. Keenable logs search queries and fetched URLs under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
 
-**WebRouter** is available with the optional extra on Python 3.11 or later. Run `uv sync --extra webrouter` with Python 3.11+ (or build the [Docker image with WebRouter](docs/DOCKER.md#build-from-source-instead)), then choose **WebRouter** in Settings → Search Providers or the web search menu.
+**Installing optional search providers locally**
+
+`uv sync` removes extras you leave out. Include both extras on every sync to keep both providers installed. WebRouter requires Python 3.11 or later. The project defaults to Python 3.10, so set `UV_PYTHON` in each terminal you use to sync or start the app. This example uses Python 3.12.
+
+```bash
+export UV_PYTHON=3.12
+uv sync --extra webrouter --extra supersearch
+./start.sh
+```
+
+For WebRouter alone, use `uv sync --extra webrouter` with the same Python setting. For SuperSearch alone, use `uv sync --extra supersearch` with the default Python version. Docker users can [build with either or both providers](docs/DOCKER.md#build-from-source-instead).
+
+Choose **WebRouter** in Settings → Search Providers or the web search menu.
 
 When web search uses WebRouter, Nimble and Tavily may receive the search query, which can include your full prompt, and any URLs selected by **Full Article Fetch**. WebRouter tries Nimble first and falls back to Tavily for search and extraction. Both calls use keyless access, and an unavailable article keeps its search excerpt. Set **Full Article Fetch** to 0 to send only the query.
 
-For paper searches, run `uv sync --extra supersearch` (or [build with Docker](docs/DOCKER.md#build-from-source-instead)), restart the backend, then select **SuperSearch (papers)** in the Council composer’s globe menu or Advisor Setup’s **Web Search** picker. Saving a default in Settings → Search Providers leaves web search off in a new Council chat. An advisor preset can restore a search selection. Results alternate between arXiv and Semantic Scholar up to the configured limit. Expand Web Search to see each index’s status. If one misses the 15-second deadline, the other index’s results remain available.
+For paper searches, select **SuperSearch (papers)** in the Council composer’s globe menu or Advisor Setup’s **Web Search** picker. Saving a default in Settings → Search Providers leaves web search off in a new Council chat. An advisor preset can restore a search selection. Results alternate between arXiv and Semantic Scholar up to the configured limit. Expand Web Search to see each index’s status. If one misses the 15-second deadline, the other index’s results remain available.
 
 Use only public queries. Both indexes may receive your full prompt. The conversation can retain the query and search results, and errors may include query URLs in backend logs. This provider uses paper excerpts only, skips **Full Article Fetch** and does not use SuperSearch’s shared web cache.
 
