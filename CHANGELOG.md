@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-22
+
 ### Added
-- Optional SuperSearch paper search for Council and Advisors. See which of arXiv and Semantic Scholar responded and keep excerpts if one source fails.
+- Council and Advisors can now search arXiv and Semantic Scholar with the optional SuperSearch provider. No API key is required. You can see which sources responded and read paper excerpts even if one source times out.
+
+### Thanks
+- Thanks to [@roli-lpci](https://github.com/roli-lpci) for contributing SuperSearch paper search in [PR #34](https://github.com/jacob-bd/the-ai-counsel/pull/34).
 
 ## [0.16.1] - 2026-12-14
 
