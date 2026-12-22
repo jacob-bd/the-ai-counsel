@@ -153,6 +153,24 @@ Accessibility preferences are also global settings. For example, an MCP client c
 }
 ```
 
+### Check paper search availability
+
+Use `council_settings` to check whether the backend can run SuperSearch.
+
+```json
+{"tool": "council_settings", "input": {"action": "get"}}
+```
+
+Example response excerpt
+
+```json
+{"search_provider": "duckduckgo", "supersearch_available": true}
+```
+
+The read-only flag reports whether the optional package is installed. If it is false, install the backend’s `supersearch` extra and restart before selecting it. MCP returns false when an older backend omits the flag. A saved `supersearch` selection without the package produces an installation note and skips retrieval.
+
+To use it by default, call `council_settings` with `{"action": "update", "search_provider": "supersearch"}`. Enable search on a public question with `"web_search": true` in a full `council_deliberate` call. Both arXiv and Semantic Scholar may receive the full prompt.
+
 ---
 
 ## Example 3: Quick check with a single model

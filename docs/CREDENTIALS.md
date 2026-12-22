@@ -24,6 +24,8 @@ The file store is **not** encrypted — anyone who can read the file can read th
 
 Secrets are never returned by `GET /api/settings` — only `*_api_key_set` / `*_oauth_connected` booleans.
 
+SuperSearch uses no API key. The read-only `supersearch_available` flag reflects the installed Python extra. Disconnecting credentials leaves that extra installed.
+
 ## Disconnect vs Reset
 
 | Action | Where | What it does |

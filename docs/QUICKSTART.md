@@ -153,6 +153,7 @@ Choose your deliberation type and depth:
 
 - Explore **System Prompts** to customize model behavior
 - Choose a **Web Search** provider in Settings. Parallel MCP and Keenable offer search and article fetching without an API key. Keenable retains queries and fetched URLs under its default data policy. SpecStream requires an API key and fetches articles through its Extract API. [WebRouter](../README.md#web-search-integration) is available with the optional extra on Python 3.11+ and uses keyless Nimble and Tavily endpoints.
+- To keep WebRouter when adding paper search, run `export UV_PYTHON=3.12` and `uv sync --extra webrouter --extra supersearch`. Set the same Python version in each terminal before starting the app. For SuperSearch alone, run `uv sync --extra supersearch`. Restart the backend and select [SuperSearch (papers)](../README.md#web-search-integration) from the Council globe menu or the Advisor Setup **Web Search** picker. Saving a default provider alone leaves chat search off. Use public queries only. arXiv and Semantic Scholar may receive your full prompt.
 - Adjust **Temperature** sliders for creativity control
 - **Export** your council config to share or backup
 - **Enable multi-round debate** — see [Council Debate Config Guide](COUNCIL-DEBATE-CONFIG.md) for a full walkthrough of critique modes, round settings, and real-world examples

@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Optional SuperSearch paper search for Council and Advisors. See which of arXiv and Semantic Scholar responded and keep excerpts if one source fails.
+
 ## [0.16.1] - 2026-12-14
 
 ### Added

@@ -224,6 +224,7 @@ Ground your council's or advisors' responses in real-time information:
 | **Keenable** | Free | Web search and article fetching with no API key (rate-limited per IP); optional `KEENABLE_API_KEY` |
 | **SpecStream** | API Key | Search results with the best passages read from each page |
 | **WebRouter** | Keyless | Optional search and article fetching with fallback between Nimble and Tavily |
+| **SuperSearch** | Keyless | Paper excerpts and source status from arXiv and Semantic Scholar |
 
 **Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP, Keenable, SpecStream, and WebRouter fetch articles through their selected services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
 
@@ -231,9 +232,25 @@ Choose **Parallel MCP** in Settings → Search Providers or the web search menu.
 
 Choose **Keenable** the same way. It sends the search query and the URLs selected for article fetching to Keenable's public endpoints, with the app name in `X-Keenable-Title` as Keenable requires for calls without a key. To use your own key and limits, set `KEENABLE_API_KEY` in the backend environment. Docker Compose forwards this variable. Disconnect All switches Keenable to keyless search. Keenable logs search queries and fetched URLs under its default data policy, with or without a key ([data and privacy](https://docs.keenable.ai/data-privacy)).
 
-**WebRouter** is available with the optional extra on Python 3.11 or later. Run `uv sync --extra webrouter` with Python 3.11+ (or build the [Docker image with WebRouter](docs/DOCKER.md#build-from-source-instead)), then choose **WebRouter** in Settings → Search Providers or the web search menu.
+**Installing optional search providers locally**
+
+`uv sync` removes extras you leave out. Include both extras on every sync to keep both providers installed. WebRouter requires Python 3.11 or later. The project defaults to Python 3.10, so set `UV_PYTHON` in each terminal you use to sync or start the app. This example uses Python 3.12.
+
+```bash
+export UV_PYTHON=3.12
+uv sync --extra webrouter --extra supersearch
+./start.sh
+```
+
+For WebRouter alone, use `uv sync --extra webrouter` with the same Python setting. For SuperSearch alone, use `uv sync --extra supersearch` with the default Python version. Docker users can [build with either or both providers](docs/DOCKER.md#build-from-source-instead).
+
+Choose **WebRouter** in Settings → Search Providers or the web search menu.
 
 When web search uses WebRouter, Nimble and Tavily may receive the search query, which can include your full prompt, and any URLs selected by **Full Article Fetch**. WebRouter tries Nimble first and falls back to Tavily for search and extraction. Both calls use keyless access, and an unavailable article keeps its search excerpt. Set **Full Article Fetch** to 0 to send only the query.
+
+For paper searches, select **SuperSearch (papers)** in the Council composer’s globe menu or Advisor Setup’s **Web Search** picker. Saving a default in Settings → Search Providers leaves web search off in a new Council chat. An advisor preset can restore a search selection. Results alternate between arXiv and Semantic Scholar up to the configured limit. Expand Web Search to see each index’s status. If one misses the 15-second deadline, the other index’s results remain available.
+
+Use only public queries. Both indexes may receive your full prompt. The conversation can retain the query and search results, and errors may include query URLs in backend logs. This provider uses paper excerpts only, skips **Full Article Fetch** and does not use SuperSearch’s shared web cache.
 
 Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone. SpecStream keeps search history by default and offers zero retention per API key ([security and retention](https://specstream.ai/security#what-we-keep-of-your-queries-and-pages)).
 

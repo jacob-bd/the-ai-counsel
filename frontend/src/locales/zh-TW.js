@@ -288,6 +288,7 @@ export default {
   "Free tier: 5 searches/min. Upgrade at": "免費方案每分鐘可搜尋 5 次。升級請前往",
   "for higher limits.": "以提高使用上限。",
   "Get free API key at": "取得免費 API 金鑰：",
+  "Sends your query, which may include your full prompt, to arXiv and Semantic Scholar. Returns paper excerpts and source status without fetching articles.": "將搜尋查詢（可能包含完整提示詞）傳送至 arXiv 和 Semantic Scholar。傳回論文摘要片段和各來源狀態，不擷取全文。",
   "Full Article Fetch": "擷取完整文章",
   "Fetch article text for the top search results.": "擷取排名靠前的搜尋結果全文。",
   "Set to 0 to disable.": "設為 0 即可停用。",

@@ -128,13 +128,15 @@ def register(server, base_url: str) -> None:
             if action == "set_search":
                 if not provider:
                     return "Error: provider is required for set_search."
-                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter")
+                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter", "supersearch")
                 if provider not in valid_providers:
                     return f"Error: invalid provider '{provider}'. Must be one of: {', '.join(valid_providers)}."
                 if provider == "parallel" and api_key:
                     return "Error: Parallel MCP uses anonymous access. Omit api_key."
                 if provider == "keenable" and api_key:
                     return "Error: Keenable works without a key here. Omit api_key; to use your own key, set KEENABLE_API_KEY in the backend environment."
+                if provider == "supersearch" and api_key:
+                    return "Error: SuperSearch uses keyless access here. Omit api_key."
                 if provider == "webrouter" and api_key:
                     return "Error: WebRouter uses keyless access here. Omit api_key."
                 updates = {"search_provider": provider}
