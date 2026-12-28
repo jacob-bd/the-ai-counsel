@@ -36,6 +36,7 @@ export function buildAvailableSearchProviders(settings) {
   providers.push({ id: 'parallel', name: 'Parallel MCP' });
   providers.push({ id: 'keenable', name: 'Keenable' });
   if (settings.specstream_api_key_set) providers.push({ id: 'specstream', name: 'SpecStream' });
+  if (settings.searchapi_api_key_set) providers.push({ id: 'searchapi', name: 'SearchApi' });
   if (settings.webrouter_available) providers.push({ id: 'webrouter', name: 'WebRouter' });
   if (settings.supersearch_available) providers.push({ id: 'supersearch', name: 'SuperSearch (papers)' });
   return providers;
@@ -229,6 +230,23 @@ export const api = {
    */
   async testSpecstreamKey(apiKey) {
     const response = await fetch(`${API_BASE}/api/settings/test-specstream`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ api_key: apiKey }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to test API key');
+    }
+    return response.json();
+  },
+
+  /**
+   * Test SearchApi API key.
+   */
+  async testSearchapiKey(apiKey) {
+    const response = await fetch(`${API_BASE}/api/settings/test-searchapi`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

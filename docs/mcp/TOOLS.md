@@ -230,7 +230,7 @@ Manage council configuration and presets.
 | `execution_mode` | string | `update` | `full`, `chat_ranking`, or `chat_only` |
 | `stage1_prompt`, `stage2_prompt`, `stage3_prompt` | string | `update` | Custom system prompts |
 | `title_prompt`, `query_prompt` | string | `update` | Title generation and LLM search query reformulation prompts |
-| `search_provider` | string | `update` | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `webrouter`, `supersearch` |
+| `search_provider` | string | `update` | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch` |
 | `search_keyword_extraction` | string | `update` | Query processing: `direct` (default), `yake`, or `llm` |
 | `search_result_count` | integer | `update` | Number of results to fetch (5–15, default 8) |
 | `search_hybrid_mode` | boolean | `update` | DuckDuckGo: combine web + news (default `true`) |
@@ -336,7 +336,7 @@ Provider utilities, model listing, and health checks.
 
 If settings fetch fails while backend is up: includes `"settings_error": "..."`.
 
-**`set_search` valid providers:** `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `webrouter`, `supersearch`. Omit `api_key` for SuperSearch, WebRouter, Parallel MCP or Keenable (Keenable reads an optional `KEENABLE_API_KEY` from the backend environment). WebRouter requires the backend's optional extra on Python 3.11+.
+**`set_search` valid providers:** `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`. Omit `api_key` for SuperSearch, WebRouter, Parallel MCP or Keenable (Keenable reads an optional `KEENABLE_API_KEY` from the backend environment). WebRouter requires the backend's optional extra on Python 3.11+.
 
 For paper excerpts, [check availability](EXAMPLES.md#check-paper-search-availability) with `council_settings` before using `{"action":"set_search","provider":"supersearch"}`. Both arXiv and Semantic Scholar may receive the full prompt. Use public queries only.
 
@@ -348,7 +348,7 @@ For paper excerpts, [check availability](EXAMPLES.md#check-paper-search-availabi
 | `"yake"` | Extract key terms with YAKE before searching |
 | `"llm"` | Chairman model reformulates the query (skipped for DuckDuckGo) |
 
-**`set_api_key` valid providers:** `openrouter`, `openai`, `anthropic`, `google`, `mistral`, `deepseek`, `groq`, `nvidia`, `opencode` (alias for `opencode-zen` / `opencode-go` — both products share the single `opencode_api_key` field), `tinyfish`, `tavily`, `brave`, `serper`, `specstream`.
+**`set_api_key` valid providers:** `openrouter`, `openai`, `anthropic`, `google`, `mistral`, `deepseek`, `groq`, `nvidia`, `opencode` (alias for `opencode-zen` / `opencode-go` — both products share the single `opencode_api_key` field), `tinyfish`, `tavily`, `brave`, `serper`, `specstream`, `searchapi`.
 
 **OpenCode test:** `test` with provider `opencode-zen` or `opencode-go` validates the product. For testing both products against a single key, use REST `POST /api/settings/test-opencode` (no equivalent single-call MCP shortcut).
 

@@ -69,7 +69,7 @@ def register(server, base_url: str) -> None:
 
                 configured = []
                 for key in ("openrouter", "openai", "anthropic", "google", "mistral", "deepseek", "groq",
-                            "opencode", "tavily", "brave", "serper", "tinyfish", "specstream"):
+                            "opencode", "tavily", "brave", "serper", "tinyfish", "specstream", "searchapi"):
                     if settings.get(f"{key}_api_key_set"):
                         configured.append(key)
 
@@ -118,6 +118,7 @@ def register(server, base_url: str) -> None:
                     "brave": "brave_api_key",
                     "serper": "serper_api_key",
                     "specstream": "specstream_api_key",
+                    "searchapi": "searchapi_api_key",
                 }
                 if provider not in key_map:
                     return f"Error: unknown provider '{provider}'."
@@ -128,7 +129,7 @@ def register(server, base_url: str) -> None:
             if action == "set_search":
                 if not provider:
                     return "Error: provider is required for set_search."
-                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter", "supersearch")
+                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch")
                 if provider not in valid_providers:
                     return f"Error: invalid provider '{provider}'. Must be one of: {', '.join(valid_providers)}."
                 if provider == "parallel" and api_key:

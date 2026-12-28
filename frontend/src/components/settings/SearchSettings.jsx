@@ -59,6 +59,13 @@ export const SEARCH_PROVIDERS = [
         keyType: 'specstream',
     },
     {
+        id: 'searchapi',
+        name: 'SearchApi',
+        description: 'Requires an API key. SearchApi receives your query, which can include your full prompt. Jina Reader receives any URLs sent for fetching.',
+        requiresKey: true,
+        keyType: 'searchapi',
+    },
+    {
         id: 'webrouter',
         availabilityKey: 'webrouter_available',
         name: 'WebRouter',
@@ -115,6 +122,13 @@ export default function SearchSettings({
     isTestingSpecstream,
     specstreamTestResult,
     setSpecstreamTestResult,
+    // SearchApi
+    searchapiApiKey,
+    setSearchapiApiKey,
+    handleTestSearchapi,
+    isTestingSearchapi,
+    searchapiTestResult,
+    setSearchapiTestResult,
     // Other Settings
     fullContentResults,
     setFullContentResults,
@@ -395,6 +409,59 @@ export default function SearchSettings({
                                     style={{ marginTop: '8px', display: 'inline-block', fontSize: 'calc(12px * var(--font-scale))', color: '#60a5fa' }}
                                 >
                                     {t('Get API key at')} specstream.ai →
+                                </a>
+                            </div>
+                        )}
+
+                        {/* Inline API Key Input for SearchApi */}
+                        {selectedSearchProvider === 'searchapi' && provider.id === 'searchapi' && (
+                            <div className="inline-api-key-section">
+                                <div className="api-key-input-row">
+                                    <input
+                                        type="password"
+                                        aria-label={t('SearchApi API key')}
+                                        placeholder={settings?.searchapi_api_key_set ? '••••••••••••••••' : t('Enter SearchApi API key')}
+                                        value={searchapiApiKey}
+                                        onChange={e => {
+                                            setSearchapiApiKey(e.target.value);
+                                            if (setSearchapiTestResult) setSearchapiTestResult(null);
+                                        }}
+                                        className={settings?.searchapi_api_key_set && !searchapiApiKey ? 'key-configured' : ''}
+                                    />
+                                    <button
+                                        type="button"
+                                        className="test-button"
+                                        onClick={handleTestSearchapi}
+                                        disabled={isTestingSearchapi || (!searchapiApiKey && !settings?.searchapi_api_key_set)}
+                                    >
+                                        {isTestingSearchapi ? t('Testing...') : (settings?.searchapi_api_key_set && !searchapiApiKey ? t('Retest') : t('Test'))}
+                                    </button>
+                                </div>
+                                {settings?.searchapi_api_key_set && !searchapiApiKey && (
+                                    <div className="key-status set key-status-row">
+                                        <span>✓ {t('API key configured')}</span>
+                                        <button
+                                            type="button"
+                                            className="test-button danger"
+                                            onClick={() => onDisconnectSearchKey?.('searchapi')}
+                                        >
+                                            {t('Disconnect')}
+                                        </button>
+                                    </div>
+                                )}
+                                {searchapiTestResult && (
+                                    <div className={`test-result ${searchapiTestResult.success ? 'success' : 'error'}`}>
+                                        {searchapiTestResult.success ? '✓' : '✗'} {t(searchapiTestResult.message)}
+                                    </div>
+                                )}
+                                <a
+                                    href="https://www.searchapi.io"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="api-key-link"
+                                    style={{ marginTop: '8px', display: 'inline-block', fontSize: 'calc(12px * var(--font-scale))', color: '#60a5fa' }}
+                                >
+                                    {t('Get API key at')} searchapi.io →
                                 </a>
                             </div>
                         )}
