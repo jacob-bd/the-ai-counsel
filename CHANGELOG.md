@@ -7,13 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.3] - 2026-12-30
+
 ### Added
-- SearchApi as an optional web search provider for Council and Advisors. Requires a SearchApi API key (`SEARCHAPI_API_KEY` or Settings → Search Providers), returns Google results, and fetches top articles through Jina Reader.
-- SuperSearch users can combine public web results, Hacker News discussions, GitHub repositories and paper excerpts in one search. Existing paper searches still use arXiv and Semantic Scholar.
+- Council and Advisors can now get Google results through SearchApi. Add a key in **Settings → Search Providers** or set `SEARCHAPI_API_KEY`. Enable **Full Article Fetch** to retrieve articles from direct links through Jina Reader.
+- **SuperSearch (public)** lets you combine web results, Hacker News discussions, GitHub repositories and research papers. Choose a preset or pick individual sources. **SuperSearch (papers)** still searches only arXiv and Semantic Scholar.
 
 ### Changed
-- SuperSearch skips sources that could pick up credentials from netrc or `GITHUB_TOKEN` and shows their status alongside results.
-- Council and Advisors stop before searching if the public SuperSearch list has changed since the picker loaded. Long source names wrap in Advisor Setup on narrow screens.
+- SuperSearch skips sources that could automatically use credentials from a netrc file or `GITHUB_TOKEN` and shows which sources it skipped.
+- If the shared SuperSearch sources change while a chat is open, Council and Advisors stop before searching and ask you to review the new list.
+
+### Fixed
+- SearchApi queries stay out of the default HTTP request logs. Pasting only spaces into the key field leaves your saved key intact.
+- Long source names wrap in Advisor Setup on narrow screens.
+
+### Thanks
+- Thanks to [@roli-lpci](https://github.com/roli-lpci) for adding public source selection to SuperSearch in [PR #35](https://github.com/jacob-bd/the-ai-counsel/pull/35).
+- Thanks to [@gabsferreira](https://github.com/gabsferreira) for bringing SearchApi to Council and Advisors in [PR #36](https://github.com/jacob-bd/the-ai-counsel/pull/36).
 
 ## [0.16.2] - 2026-12-22
 
