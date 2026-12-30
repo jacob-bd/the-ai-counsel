@@ -5,7 +5,7 @@ import logging
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 from pydantic import BaseModel, Field
-from .search import SearchProvider
+from .search import SUPERSEARCH_PROFILES, SearchProvider, valid_supersearch_sources
 
 
 class AdvisorPreset(BaseModel):
@@ -116,6 +116,7 @@ from .advisor_prompts import (
 class Settings(BaseModel):
     """Application settings."""
     search_provider: SearchProvider = SearchProvider.DUCKDUCKGO
+    supersearch_sources: List[str] = Field(default_factory=lambda: list(SUPERSEARCH_PROFILES["general"]))
     search_keyword_extraction: str = "direct"  # "direct", "yake", or "llm"
     search_result_count: int = 8  # Number of search results (5-15, default 8)
     search_hybrid_mode: bool = True  # Combine web+news search for DuckDuckGo
@@ -405,6 +406,9 @@ def get_settings() -> Settings:
                 return _settings_cache
             with open(SETTINGS_FILE, "r") as f:
                 data = json.load(f)
+                # A malformed source list must not reset the provider to DuckDuckGo.
+                if "supersearch_sources" in data and not valid_supersearch_sources(data["supersearch_sources"]):
+                    data["supersearch_sources"] = []
                 _settings_cache = Settings(**_normalize_prompt_defaults(data))
                 _settings_mtime = mtime
                 return _settings_cache

@@ -130,15 +130,39 @@ async def test_get_council_config(server):
 async def test_supersearch_availability_is_read_only(server, available):
     tool = next(t for t in await server.list_tools() if t.name == "council_settings")
     assert "supersearch_available" not in tool.inputSchema["properties"]
+    assert "supersearch_available_sources" not in tool.inputSchema["properties"]
     with respx.mock:
         respx.get("http://test:8001/api/settings").respond(200, json={
             "search_provider": "supersearch",
             "supersearch_available": available,
+            "supersearch_available_sources": ["hn"] if available else [],
+            "supersearch_sources": ["hn"],
+            "supersearch_profiles": {"developer": ["github", "hn", "ddg"]},
+            "supersearch_source_names": {"hn": "Hacker News"},
         })
         result = await server.call_tool("council_settings", {"action": "get"})
         config = get_json(result)
         assert config["search_provider"] == "supersearch"
         assert config["supersearch_available"] is available
+        assert config["supersearch_available_sources"] == (["hn"] if available else [])
+        assert config["supersearch_sources"] == ["hn"]
+        assert config["supersearch_profiles"]["developer"] == ["github", "hn", "ddg"]
+        assert config["supersearch_source_names"]["hn"] == "Hacker News"
+
+
+@pytest.mark.asyncio
+async def test_public_search_settings(server):
+    with respx.mock:
+        update = respx.put("http://test:8001/api/settings").respond(200, json={"success": True})
+        settings = {"search_provider": "supersearch_public", "supersearch_sources": ["hn", "github"]}
+        result = await server.call_tool("council_settings", {"action": "update", **settings})
+        assert get_json(result)["status"] == "updated"
+        assert json.loads(update.calls.last.request.content) == settings
+        result = await server.call_tool("providers", {
+            "action": "set_search", "provider": "supersearch_public", "api_key": "test-key",
+        })
+        assert get_text(result).startswith("Error")
+        assert update.call_count == 1
 
 
 @pytest.mark.asyncio
@@ -299,7 +323,7 @@ async def test_set_search_provider_searchapi_with_key(server):
 @pytest.mark.asyncio
 async def test_set_search_provider_valid_options(server):
     """All valid provider names should succeed (mocked backend)."""
-    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch")
+    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch", "supersearch_public")
     for provider in valid_providers:
         with respx.mock:
             respx.put("http://test:8001/api/settings").mock(
@@ -313,7 +337,7 @@ async def test_set_search_provider_valid_options(server):
 # ── Extended configure_council tests ────────────────────────────────────────
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("provider", ["parallel", "webrouter", "supersearch"])
+@pytest.mark.parametrize("provider", ["parallel", "webrouter", "supersearch", "supersearch_public"])
 async def test_configure_council_with_keyless_search(server, provider):
     with respx.mock:
         update = respx.put("http://test:8001/api/settings").mock(

@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - SearchApi as an optional web search provider for Council and Advisors. Requires a SearchApi API key (`SEARCHAPI_API_KEY` or Settings → Search Providers), returns Google results, and fetches top articles through Jina Reader.
+- SuperSearch users can combine public web results, Hacker News discussions, GitHub repositories and paper excerpts in one search. Existing paper searches still use arXiv and Semantic Scholar.
+
+### Changed
+- SuperSearch skips sources that could pick up credentials from netrc or `GITHUB_TOKEN` and shows their status alongside results.
+- Council and Advisors stop before searching if the public SuperSearch list has changed since the picker loaded. Long source names wrap in Advisor Setup on narrow screens.
 
 ## [0.16.2] - 2026-12-22
 

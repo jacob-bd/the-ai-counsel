@@ -74,6 +74,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
   const [selectedSearchProvider, setSelectedSearchProvider] = useState('duckduckgo');
   const [searchKeywordExtraction, setSearchKeywordExtraction] = useState('direct');
   const [fullContentResults, setFullContentResults] = useState(3);
+  const [supersearchSources, setSupersearchSources] = useState([]);
   const [searchResultCount, setSearchResultCount] = useState(8);
   const [searchHybridMode, setSearchHybridMode] = useState(true);
   const [dateFormat, setDateFormat] = useState('auto');
@@ -244,10 +245,12 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
   useEffect(() => {
     if (!settings || isInitialLoadRef.current) return;
 
+    const sourcesChanged = JSON.stringify(supersearchSources) !== JSON.stringify(settings.supersearch_sources || []);
     const settingsChanged =
       selectedSearchProvider !== (settings.search_provider || 'duckduckgo') ||
       searchKeywordExtraction !== (settings.search_keyword_extraction || 'direct') ||
       fullContentResults !== (settings.full_content_results ?? 3) ||
+      sourcesChanged ||
       searchResultCount !== (settings.search_result_count ?? 8) ||
       searchHybridMode !== (settings.search_hybrid_mode ?? true) ||
       showFreeOnly !== (settings.show_free_only ?? false) ||
@@ -292,6 +295,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
           search_provider: selectedSearchProvider,
           search_keyword_extraction: searchKeywordExtraction,
           full_content_results: fullContentResults,
+          ...(sourcesChanged && supersearchSources.length && { supersearch_sources: supersearchSources }),
           search_result_count: searchResultCount,
           search_hybrid_mode: searchHybridMode,
           show_free_only: showFreeOnly,
@@ -335,6 +339,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
     selectedSearchProvider,
     searchKeywordExtraction,
     fullContentResults,
+    supersearchSources,
     searchResultCount,
     searchHybridMode,
     showFreeOnly,
@@ -458,6 +463,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       setSelectedSearchProvider(data.search_provider || 'duckduckgo');
       setSearchKeywordExtraction(data.search_keyword_extraction || 'direct');
       setFullContentResults(data.full_content_results ?? 3);
+      setSupersearchSources(data.supersearch_sources || []);
       setSearchResultCount(data.search_result_count ?? 8);
       setSearchHybridMode(data.search_hybrid_mode ?? true);
       setShowFreeOnly(data.show_free_only ?? false);
@@ -1267,6 +1273,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
       // 5. Save the reset settings to backend
       const updates = {
         search_provider: 'duckduckgo',
+        supersearch_sources: settings.supersearch_profiles?.general,
         full_content_results: 3,
         enabled_providers: {
           openrouter: false,
@@ -1449,6 +1456,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
     const config = {
       // General
       search_provider: selectedSearchProvider,
+      ...(supersearchSources.length && { supersearch_sources: supersearchSources }),
       search_keyword_extraction: searchKeywordExtraction,
       full_content_results: fullContentResults,
       search_result_count: searchResultCount,
@@ -1503,6 +1511,14 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
         const config = JSON.parse(e.target.result);
 
         // Apply General Settings
+        if (config.supersearch_sources !== undefined) {
+          const ids = config.supersearch_sources;
+          if (!Array.isArray(ids) || !ids.length || new Set(ids).size !== ids.length ||
+              !ids.every(id => typeof id === 'string' && Object.hasOwn(settings.supersearch_source_names || {}, id))) {
+            throw new Error('Invalid SuperSearch sources');
+          }
+          setSupersearchSources(ids);
+        }
         if (config.search_provider) setSelectedSearchProvider(config.search_provider);
         if (config.search_keyword_extraction) setSearchKeywordExtraction(config.search_keyword_extraction);
         if (config.full_content_results !== undefined) setFullContentResults(config.full_content_results);
@@ -2093,6 +2109,8 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
                 setFullContentResults={setFullContentResults}
                 searchKeywordExtraction={searchKeywordExtraction}
                 setSearchKeywordExtraction={setSearchKeywordExtraction}
+                supersearchSources={supersearchSources}
+                setSupersearchSources={setSupersearchSources}
                 searchResultCount={searchResultCount}
                 setSearchResultCount={setSearchResultCount}
                 searchHybridMode={searchHybridMode}

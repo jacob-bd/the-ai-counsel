@@ -81,12 +81,22 @@ export const SEARCH_PROVIDERS = [
         requiresKey: false,
         keyType: null,
     },
+    {
+        id: 'supersearch_public',
+        availabilityKey: 'supersearch_available',
+        name: 'SuperSearch (public)',
+        description: 'Use public queries only. Selected services may receive your full prompt. DDGS can contact multiple engines. Cached queries and results can remain on disk until cleared, even after the 24-hour reuse period.',
+        requiresKey: false,
+        keyType: null,
+    },
 ];
 
 export default function SearchSettings({
     settings,
     selectedSearchProvider,
     setSelectedSearchProvider,
+    supersearchSources,
+    setSupersearchSources,
     // Serper (Google)
     serperApiKey,
     setSerperApiKey,
@@ -142,7 +152,10 @@ export default function SearchSettings({
     onDisconnectSearchKey,
 }) {
     const { t } = useI18n();
-    const isAvailable = provider => !provider.availabilityKey || settings?.[provider.availabilityKey];
+    const isAvailable = provider => {
+        if (provider.id === 'supersearch_public' && !settings?.supersearch_profiles) return false;
+        return !provider.availabilityKey || settings?.[provider.availabilityKey];
+    };
 
     return (
         <section className="settings-section">
@@ -166,6 +179,37 @@ export default function SearchSettings({
                                 <span className="provider-description">{t(provider.description)}</span>
                             </div>
                         </label>
+
+                        {provider.id === 'supersearch_public' && selectedSearchProvider === provider.id && settings.supersearch_profiles && (
+                            <div className="provider-config-nested">
+                                <p className="setting-description">{t('These sources apply to all public searches, including saved advisor presets. No articles are fetched.')}</p>
+                                <div className="api-key-input-row">
+                                    <button type="button" className="test-button" onClick={() => setSupersearchSources(settings.supersearch_profiles.general)}>
+                                        {t('General search')}
+                                    </button>
+                                    <button type="button" className="test-button" onClick={() => setSupersearchSources(settings.supersearch_profiles.developer)}>
+                                        {t('Developer search')}
+                                    </button>
+                                </div>
+                                {Object.entries(settings.supersearch_source_names).map(([id, name]) => {
+                                    const checked = supersearchSources.includes(id);
+                                    const available = settings.supersearch_available_sources.includes(id);
+                                    return (
+                                        <label key={id} className="provider-option">
+                                            <input
+                                                type="checkbox"
+                                                checked={checked}
+                                                disabled={checked ? supersearchSources.length === 1 : !available}
+                                                onChange={() => setSupersearchSources(checked
+                                                    ? supersearchSources.filter(item => item !== id)
+                                                    : [...supersearchSources, id])}
+                                            />
+                                            {name}{!available && t(' (unavailable locally)')}
+                                        </label>
+                                    );
+                                })}
+                            </div>
+                        )}
 
                         {/* Inline API Key Input for Serper (Google) */}
                         {selectedSearchProvider === 'serper' && provider.id === 'serper' && (
@@ -469,7 +513,7 @@ export default function SearchSettings({
                 ))}
             </div>
 
-            {selectedSearchProvider !== 'supersearch' && <div className="full-content-section">
+            {!['supersearch', 'supersearch_public'].includes(selectedSearchProvider) && <div className="full-content-section">
                 <label>{t('Full Article Fetch')}</label>
                 <p className="setting-description">
                     {t('Fetch article text for the top search results.')}

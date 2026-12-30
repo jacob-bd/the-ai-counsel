@@ -22,7 +22,10 @@ from .council import generate_conversation_title, generate_search_query, stage1_
 from .config import get_chairman_model, get_council_models
 from .costs import build_advisor_cost_report, build_council_cost_report, build_iterative_debate_cost_report
 from .model_preflight import build_preflight_error_message, preflight_models
-from .search import SEARCHAPI_API_URL, SPECSTREAM_API_URL, SearchProvider, is_valid_searchapi_key, perform_web_search
+from .search import (
+    SEARCHAPI_API_URL, SPECSTREAM_API_URL, SearchProvider,
+    is_valid_searchapi_key, perform_web_search, valid_supersearch_sources,
+)
 from .settings import (
     get_settings,
     save_settings,
@@ -405,6 +408,7 @@ class StartDebateRequest(BaseModel):
     max_rounds: int = 3
     web_search: bool = False
     search_provider: Optional[str] = None
+    expected_supersearch_sources: Optional[List[str]] = None
     documents: Optional[List[Dict[str, Any]]] = None
 
 
@@ -420,6 +424,10 @@ class SendMessageRequest(BaseModel):
     chairman_model: Optional[str] = None
     debate_rounds: Optional[int] = None
     documents: Optional[List[Dict[str, Any]]] = None
+
+
+class StreamMessageRequest(SendMessageRequest):
+    expected_supersearch_sources: Optional[List[str]] = None
 
 
 class AskRequest(BaseModel):
@@ -498,6 +506,20 @@ def _validate_execution_mode(mode: str) -> None:
         raise HTTPException(status_code=400, detail=f"Invalid execution_mode. Must be one of: {list(valid)}")
 
 
+def _stream_search_settings(body: StreamMessageRequest | StartDebateRequest) -> Optional[Settings]:
+    """Use the same settings snapshot for checking the picker and running the search."""
+    if not (body.search_provider or body.web_search):
+        return None
+    settings = get_settings()
+    expected = body.expected_supersearch_sources
+    if expected is not None and (
+        (body.search_provider or settings.search_provider) != SearchProvider.SUPERSEARCH_PUBLIC
+        or expected != settings.supersearch_sources
+    ):
+        raise ValueError("SuperSearch sources changed. Review Search Providers in Settings and try again.")
+    return settings
+
+
 def _apply_search_env(settings: Settings, provider_override: Optional[str] = None) -> SearchProvider:
     """Set env vars for the active search provider and return it."""
     provider_str = provider_override if provider_override else settings.search_provider
@@ -542,7 +564,8 @@ async def _fetch_search_context(
         provider,
         settings.full_content_results,
         settings.search_keyword_extraction,
-        hybrid_mode=settings.search_hybrid_mode
+        hybrid_mode=settings.search_hybrid_mode,
+        supersearch_sources=settings.supersearch_sources,
     )
     return search_result["results"], search_query, search_result
 
@@ -794,7 +817,7 @@ async def get_conversation_progress(conversation_id: str):
 
 
 @app.post("/api/conversations/{conversation_id}/message/stream")
-async def send_message_stream(conversation_id: str, body: SendMessageRequest, request: Request):
+async def send_message_stream(conversation_id: str, body: StreamMessageRequest, request: Request):
     """Send a message and stream the 3-stage council process."""
     conversation = storage.get_conversation(conversation_id)
     if conversation is None:
@@ -816,6 +839,7 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
         try:
             effective_content, attachments = _prepare_document_context(body.content, body.documents)
             storage.add_user_message(conversation_id, body.content, conversation=conversation, attachments=attachments)
+            settings = _stream_search_settings(body)
 
             preflight_error = await _run_model_preflight(
                 _build_council_preflight_models(body),
@@ -834,11 +858,10 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
 
             search_context = ""
             search_query = ""
-            if body.search_provider or body.web_search:
+            if settings is not None:
                 if await request.is_disconnected():
                     raise asyncio.CancelledError("Client disconnected")
 
-                settings = get_settings()
                 provider = _apply_search_env(settings, body.search_provider)
 
                 _active_runs[conversation_id]["stage"] = "search"
@@ -866,7 +889,8 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
                     provider,
                     settings.full_content_results,
                     settings.search_keyword_extraction,
-                    hybrid_mode=settings.search_hybrid_mode
+                    hybrid_mode=settings.search_hybrid_mode,
+                    supersearch_sources=settings.supersearch_sources,
                 )
                 search_context = search_result["results"]
                 extracted_query = search_result["extracted_query"]
@@ -1049,7 +1073,7 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
 
 
 @app.post("/api/conversations/{conversation_id}/message/debate")
-async def send_debate_message_stream(conversation_id: str, body: SendMessageRequest, request: Request):
+async def send_debate_message_stream(conversation_id: str, body: StreamMessageRequest, request: Request):
     """Send a message and stream the multi-round iterative debate process."""
     conversation = storage.get_conversation(conversation_id)
     if conversation is None:
@@ -1076,6 +1100,7 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
         try:
             effective_content, attachments = _prepare_document_context(body.content, body.documents)
             storage.add_user_message(conversation_id, body.content, conversation=conversation, attachments=attachments)
+            settings = _stream_search_settings(body)
 
             preflight_error = await _run_model_preflight(
                 _build_council_preflight_models(body),
@@ -1094,11 +1119,10 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
 
             search_context = ""
             search_query = ""
-            if body.search_provider or body.web_search:
+            if settings is not None:
                 if await request.is_disconnected():
                     raise asyncio.CancelledError("Client disconnected")
 
-                settings = get_settings()
                 provider = _apply_search_env(settings, body.search_provider)
 
                 yield f"data: {json.dumps({'type': 'search_start', 'data': {'provider': provider.value}})}\n\n"
@@ -1123,7 +1147,8 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
                     provider,
                     settings.full_content_results,
                     settings.search_keyword_extraction,
-                    hybrid_mode=settings.search_hybrid_mode
+                    hybrid_mode=settings.search_hybrid_mode,
+                    supersearch_sources=settings.supersearch_sources,
                 )
                 search_context = search_result["results"]
                 extracted_query = search_result["extracted_query"]
@@ -1391,8 +1416,8 @@ async def start_debate_stream(conversation_id: str, body: StartDebateRequest, re
             storage.add_user_message(conversation_id, body.question, conversation=conversation, attachments=attachments)
 
             search_context = ""
-            if body.search_provider or body.web_search:
-                settings = get_settings()
+            settings = _stream_search_settings(body)
+            if settings is not None:
                 event = {"type": "advisor_search_start"}
                 _update_advisor_run(conversation_id, event)
                 yield f"data: {json.dumps(event)}\n\n"
@@ -1704,6 +1729,7 @@ class UpdateSettingsRequest(BaseModel):
     search_provider: Optional[str] = None
     search_keyword_extraction: Optional[str] = None
     search_result_count: Optional[int] = None
+    supersearch_sources: Optional[List[str]] = None
     search_hybrid_mode: Optional[bool] = None
     ollama_base_url: Optional[str] = None
     full_content_results: Optional[int] = None
@@ -1888,6 +1914,11 @@ async def update_app_settings(request: UpdateSettingsRequest):
                 detail="Invalid keyword extraction mode. Must be 'direct', 'yake', or 'llm'"
             )
         updates["search_keyword_extraction"] = request.search_keyword_extraction
+
+    if "supersearch_sources" in request.model_fields_set:
+        if not valid_supersearch_sources(request.supersearch_sources):
+            raise HTTPException(status_code=400, detail="Choose one or more distinct supported SuperSearch sources.")
+        updates["supersearch_sources"] = request.supersearch_sources
 
     if request.search_result_count is not None:
         if request.search_result_count < 5 or request.search_result_count > 15:

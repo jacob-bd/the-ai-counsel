@@ -15,7 +15,7 @@ def register(server, base_url: str) -> None:
     @server.tool(description=(
         "Provider and model utilities. action: 'list_models', 'health', 'test', "
         "'set_api_key', 'set_search'. test requires provider; set_api_key requires "
-        "provider + api_key; set_search requires provider (optional api_key)."
+        "provider + api_key; set_search requires provider (optional api_key). For supersearch_public, check sources with council_settings first."
     ))
     async def providers(
         action: str,
@@ -129,14 +129,14 @@ def register(server, base_url: str) -> None:
             if action == "set_search":
                 if not provider:
                     return "Error: provider is required for set_search."
-                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch")
+                valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch", "supersearch_public")
                 if provider not in valid_providers:
                     return f"Error: invalid provider '{provider}'. Must be one of: {', '.join(valid_providers)}."
                 if provider == "parallel" and api_key:
                     return "Error: Parallel MCP uses anonymous access. Omit api_key."
                 if provider == "keenable" and api_key:
                     return "Error: Keenable works without a key here. Omit api_key; to use your own key, set KEENABLE_API_KEY in the backend environment."
-                if provider == "supersearch" and api_key:
+                if provider in ("supersearch", "supersearch_public") and api_key:
                     return "Error: SuperSearch uses keyless access here. Omit api_key."
                 if provider == "webrouter" and api_key:
                     return "Error: WebRouter uses keyless access here. Omit api_key."

@@ -434,6 +434,8 @@ async def stream_deliberation(query, models, chairman=None, web_search=False, ba
 
 These fields are optional. If omitted, the global config is used. They **never mutate** settings.
 
+When using `"search_provider":"supersearch_public"` on `/message/stream`, `/message/debate` or `/debate/stream`, clients can include `"expected_supersearch_sources":["github","hn"]` to check the ordered list shown to the user. If it differs from the saved list, the stream returns `error` (Council) or `advisor_error` (Advisors) before contacting a search provider or model. Omit this field to use the current saved list.
+
 ---
 
 ### 5. Multi-Turn Conversations (Follow-Up Questions)
@@ -542,7 +544,10 @@ Key fields returned:
 - `chairman_model` — model that synthesizes the final answer
 - `execution_mode` — `"full"` / `"chat_ranking"` / `"chat_only"` (persisted; omitted from some GET responses — use export for full blob)
 - `search_provider` — default provider for requests with `web_search: true`
-- `supersearch_available` — read-only boolean indicating whether the backend has the SuperSearch package installed
+- `supersearch_available` — read-only boolean for the pinned backend extra
+- `supersearch_available_sources` — locally eligible IDs, without probing the services
+- `supersearch_source_names` and `supersearch_profiles` — read-only labels and source lists for `general` and `developer`
+- `supersearch_sources` — ordered source IDs shared by all `supersearch_public` searches
 - `enabled_providers` — global provider toggles (`openrouter`, `ollama`, `groq`, `direct`, `custom`) — apply to all model pickers (Council, Advisors, Settings)
 - `direct_provider_toggles` — per-direct-provider toggles (also global)
 - `date_format` — display date format (`"auto"`, `"MM/DD/YYYY"`, `"DD/MM/YYYY"`, `"YYYY-MM-DD"`)
@@ -620,6 +625,7 @@ curl -X PUT http://localhost:8001/api/settings \
 | Field | Default | Description |
 |-------|---------|-------------|
 | `search_result_count` | `8` | Number of web search results to retrieve (5–15) |
+| `supersearch_sources` | `["ddg","hn","github","arxiv"]` | One or more distinct IDs from `ddg`, `hn`, `github`, `arxiv`, `semantic_scholar`. Applies only to `supersearch_public`. |
 | `search_hybrid_mode` | `true` | DuckDuckGo: combine web + news results for better current-events coverage |
 | `full_content_results` | `3` | Number of top articles to fetch. Parallel MCP, Keenable, SpecStream, and WebRouter use their selected fetch services. SuperSearch skips article fetching. Other providers with article fetching use Jina Reader. Set to 0 to disable. |
 
@@ -932,7 +938,8 @@ print("Verdict:", result["verdict"]["content"])
 | `model_assignments` | object | No | — | Per-persona overrides: `{"skeptic": "openai:gpt-4.1"}` |
 | `max_rounds` | integer | No | `advisor_default_rounds` setting | Number of rounds (3–10) |
 | `web_search` | boolean | No | `false` | Enable web search context |
-| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch` |
+| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, `supersearch_public` |
+| `expected_supersearch_sources` | string[] | No | — | For `supersearch_public`, stop if the ordered list differs from the shared setting. |
 
 Advisor response rows include `word_count`, `word_limit`, `word_limit_exceeded`, and optional `warning`. Exceeding the word limit is treated as guidance failure, not a model failure: the response is kept and surfaced with a warning.
 
@@ -1414,13 +1421,18 @@ curl -X PUT http://localhost:8001/api/settings \
   -H "Content-Type: application/json" \
   -d '{"search_provider": "searchapi", "searchapi_api_key": "..."}'
 
-# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable, specstream, searchapi, webrouter, supersearch
-# duckduckgo, parallel, keenable, webrouter and supersearch require no key
+# Select only GitHub repositories and Hacker News for public questions
+curl -X PUT http://localhost:8001/api/settings \
+  -H "Content-Type: application/json" \
+  -d '{"search_provider":"supersearch_public","supersearch_sources":["github","hn"]}'
+
+# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable, specstream, searchapi, webrouter, supersearch, supersearch_public
+# duckduckgo, parallel, keenable, webrouter and both SuperSearch options require no key
 ```
 
 Parallel MCP, Keenable, and SpecStream send the processed search query and the URLs selected by `full_content_results` to their respective services. Set `full_content_results` to `0` to use excerpts alone.
 
-For paper search, check `supersearch_available` in `GET /api/settings` after installing the optional `supersearch` extra and restarting the backend. Set `search_provider` to `supersearch` for excerpts and source status. Use public queries only. arXiv and Semantic Scholar may receive your full prompt.
+After installing the optional `supersearch` extra and restarting, check `supersearch_available` and `supersearch_available_sources` in `GET /api/settings`. Use `supersearch` for arXiv and Semantic Scholar only. Use `supersearch_public` for the configured source list. Check the list before enabling search. Selected services may receive the full prompt and DDGS can cache it locally. Send only public queries.
 
 For WebRouter, `GET /api/settings` reports `webrouter_available` when the backend runs on Python 3.11+ with the optional extra installed. Set `search_provider` to `webrouter` to use keyless Nimble and Tavily for searches and article fetching.
 

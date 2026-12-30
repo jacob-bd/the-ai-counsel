@@ -8,7 +8,10 @@ from .credentials import get_availability, has_secret
 from .credentials.ids import SETTINGS_FIELD_TO_SECRET_ID
 from .credentials.upgrade import ensure_credentials_upgraded
 from .prompts import RESPONSE_LANGUAGE_DEFAULT, VALID_RESPONSE_LANGUAGES
-from .search import is_supersearch_available, is_webrouter_available
+from .search import (
+    SUPERSEARCH_NAMES, SUPERSEARCH_PROFILES, is_supersearch_available,
+    is_webrouter_available, supersearch_available_sources, valid_supersearch_sources,
+)
 from .settings import get_settings
 
 
@@ -48,6 +51,10 @@ def build_settings_response(settings=None) -> Dict[str, Any]:
         "search_provider": settings.search_provider,
         "webrouter_available": is_webrouter_available(),
         "supersearch_available": is_supersearch_available(),
+        "supersearch_available_sources": supersearch_available_sources(),
+        "supersearch_sources": settings.supersearch_sources,
+        "supersearch_profiles": SUPERSEARCH_PROFILES,
+        "supersearch_source_names": SUPERSEARCH_NAMES,
         "search_keyword_extraction": settings.search_keyword_extraction,
         "search_result_count": settings.search_result_count,
         "search_hybrid_mode": settings.search_hybrid_mode,
@@ -158,6 +165,8 @@ def apply_admin_import(payload: Dict[str, Any]) -> None:
         data[field] = None
 
     normalized = Settings(**_normalize_prompt_defaults(data))
+    if not valid_supersearch_sources(normalized.supersearch_sources):
+        raise ValueError("Choose one or more distinct supported SuperSearch sources.")
     save_settings(normalized)
     if secrets:
         import_secrets(secrets, replace_existing=True)

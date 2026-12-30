@@ -225,7 +225,7 @@ Ground your council's or advisors' responses in real-time information:
 | **SpecStream** | API Key | Search results with the best passages read from each page |
 | **SearchApi** | API Key | Google results with article fetching |
 | **WebRouter** | Keyless | Optional search and article fetching with fallback between Nimble and Tavily |
-| **SuperSearch** | Keyless | Paper excerpts and source status from arXiv and Semantic Scholar |
+| **SuperSearch** | Keyless | Paper excerpts or a public search across web, discussions, repositories and papers, with status per source |
 
 **Full Article Fetching**: Fetches full content for up to 10 top results. Parallel MCP, Keenable, SpecStream, and WebRouter fetch articles through their selected services. Other providers that support article fetching use [Jina Reader](https://jina.ai/reader).
 
@@ -249,9 +249,19 @@ Choose **WebRouter** in Settings → Search Providers or the web search menu.
 
 When web search uses WebRouter, Nimble and Tavily may receive the search query, which can include your full prompt, and any URLs selected by **Full Article Fetch**. WebRouter tries Nimble first and falls back to Tavily for search and extraction. Both calls use keyless access, and an unavailable article keeps its search excerpt. Set **Full Article Fetch** to 0 to send only the query.
 
-For paper searches, select **SuperSearch (papers)** in the Council composer’s globe menu or Advisor Setup’s **Web Search** picker. Saving a default in Settings → Search Providers leaves web search off in a new Council chat. An advisor preset can restore a search selection. Results alternate between arXiv and Semantic Scholar up to the configured limit. Expand Web Search to see each index’s status. If one misses the 15-second deadline, the other index’s results remain available.
+**Choosing SuperSearch sources**
 
-Use only public queries. Both indexes may receive your full prompt. The conversation can retain the query and search results, and errors may include query URLs in backend logs. This provider uses paper excerpts only, skips **Full Article Fetch** and does not use SuperSearch’s shared web cache.
+Select **SuperSearch (papers)** in the Council globe menu or Advisor Setup’s **Web Search** picker for arXiv and Semantic Scholar. Existing selections still search only these two indexes.
+
+To compare a project's repository with public discussion and papers, open **Settings → Search Providers → SuperSearch (public)**. **General search** selects DDGS web, Hacker News via Algolia, GitHub repositories and arXiv. **Developer search** puts GitHub first and omits arXiv. Check or uncheck individual sources to customize the list, including Semantic Scholar. Wait for **Settings saved!** before closing. All public-mode searches share this setting, including saved advisor presets.
+
+In the Council globe menu or Advisor Setup, choose the SuperSearch option labeled with the sources you selected, for example **SuperSearch (GitHub, Hacker News)**. Saving a default alone leaves Council web search off. An active selection can carry over to another chat, so check the globe before sending.
+
+If another tab or an MCP client changes the shared list, the app stops the request before searching. Reopen **Settings → Search Providers**, review the sources, close Settings and try again.
+
+Use public questions only. The [SuperSearch SDK](https://pypi.org/project/hermes-supersearch/) runs locally and sends the processed query, potentially your full prompt, to selected services. The SDK shortens longer queries for GitHub and Hacker News. DDGS can contact multiple web engines. SuperSearch can reuse cached DDGS results for 24 hours. Files containing the query and results can remain in `~/.supersearch/cache` (or `SUPERSEARCH_CACHE_DIR`) until cleared. Paper mode skips that cache. Conversations can retain queries and results, and backend logs can include query URLs.
+
+In Council, expand **Web Search** to see which sources returned, timed out or failed. The SDK waits up to 15 seconds. Results alternate across sources up to the configured limit, with duplicate URLs combined. Both options skip **Full Article Fetch**. Source limits apply and [local credential checks](docs/CREDENTIALS.md) can exclude sources. To remove both options, switch providers, run `uv sync` with any other extras you want to keep, and restart.
 
 Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone. SpecStream keeps search history by default and offers zero retention per API key ([security and retention](https://specstream.ai/security#what-we-keep-of-your-queries-and-pages)).
 

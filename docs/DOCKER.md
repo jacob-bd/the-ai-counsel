@@ -40,7 +40,7 @@ docker compose up -d
 
 Choose **WebRouter** under Settings → Search Providers after startup. Pass the same build argument each time you rebuild the image with WebRouter.
 
-For [SuperSearch (papers)](../README.md#web-search-integration), use `docker compose build --build-arg INSTALL_SUPERSEARCH=1` followed by `docker compose up -d`. You can pass both build arguments together to include both providers.
+For both [SuperSearch options](../README.md#web-search-integration), use `docker compose build --build-arg INSTALL_SUPERSEARCH=1` followed by `docker compose up -d`. You can pass both build arguments together to include both providers.
 
 The first build takes a few minutes (Python deps + frontend compile). Subsequent builds reuse the cache and are much faster.
 

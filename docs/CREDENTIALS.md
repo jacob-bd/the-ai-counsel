@@ -24,7 +24,9 @@ The file store is **not** encrypted — anyone who can read the file can read th
 
 Secrets are never returned by `GET /api/settings` — only `*_api_key_set` / `*_oauth_connected` booleans.
 
-SuperSearch uses no API key. The read-only `supersearch_available` flag reflects the installed Python extra. Disconnecting credentials leaves that extra installed.
+SuperSearch uses no API key. The read-only `supersearch_available` flag reflects the pinned Python extra. Disconnecting credentials leaves that extra installed.
+
+Check `supersearch_available_sources` for local eligibility. The SDK can use environment credentials automatically, so the backend skips GitHub when `GITHUB_TOKEN` is set. If `NETRC` is set or a default netrc file exists, it skips all sources that use Requests (both paper indexes, Hacker News and GitHub). Skipped sources appear as unsupported. No substitute source is contacted.
 
 ## Disconnect vs Reset
 

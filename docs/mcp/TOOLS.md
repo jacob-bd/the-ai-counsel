@@ -230,7 +230,8 @@ Manage council configuration and presets.
 | `execution_mode` | string | `update` | `full`, `chat_ranking`, or `chat_only` |
 | `stage1_prompt`, `stage2_prompt`, `stage3_prompt` | string | `update` | Custom system prompts |
 | `title_prompt`, `query_prompt` | string | `update` | Title generation and LLM search query reformulation prompts |
-| `search_provider` | string | `update` | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch` |
+| `search_provider` | string | `update` | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, `supersearch_public` |
+| `supersearch_sources` | string[] | `update` | One or more distinct IDs for all `supersearch_public` calls. Choose from `ddg`, `hn`, `github`, `arxiv`, `semantic_scholar`. |
 | `search_keyword_extraction` | string | `update` | Query processing: `direct` (default), `yake`, or `llm` |
 | `search_result_count` | integer | `update` | Number of results to fetch (5–15, default 8) |
 | `search_hybrid_mode` | boolean | `update` | DuckDuckGo: combine web + news (default `true`) |
@@ -250,7 +251,7 @@ Manage council configuration and presets.
 | `response_language` | string | `update` | Council/advisor response language (see `valid_response_languages` on `get`) |
 | `font_size` | string | `get`, `update` | Global UI text scale: `default` (110%) or `large` (150%) |
 
-**`get` response includes:** `council_models`, `chairman_model`, temperatures, `execution_mode`, search settings (including the read-only boolean `supersearch_available`), debate settings, `date_format`, `response_language`, `font_size`, `valid_response_languages`, title/query prompts, and `council_presets`.
+**`get` response includes:** `council_models`, `chairman_model`, temperatures, `execution_mode`, search settings (including read-only `supersearch_available`, `supersearch_available_sources`, `supersearch_profiles` and `supersearch_source_names`), debate settings, `date_format`, `response_language`, `font_size`, `valid_response_languages`, title/query prompts, and `council_presets`.
 
 **`update` success:**
 ```json
@@ -336,9 +337,11 @@ Provider utilities, model listing, and health checks.
 
 If settings fetch fails while backend is up: includes `"settings_error": "..."`.
 
-**`set_search` valid providers:** `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`. Omit `api_key` for SuperSearch, WebRouter, Parallel MCP or Keenable (Keenable reads an optional `KEENABLE_API_KEY` from the backend environment). WebRouter requires the backend's optional extra on Python 3.11+.
+**`set_search` valid providers:** `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, `supersearch_public`. Omit `api_key` for both SuperSearch options, WebRouter, Parallel MCP or Keenable (Keenable reads an optional `KEENABLE_API_KEY` from the backend environment). WebRouter requires the backend's optional extra on Python 3.11+.
 
-For paper excerpts, [check availability](EXAMPLES.md#check-paper-search-availability) with `council_settings` before using `{"action":"set_search","provider":"supersearch"}`. Both arXiv and Semantic Scholar may receive the full prompt. Use public queries only.
+[Check availability](EXAMPLES.md#check-paper-search-availability) with `council_settings` before choosing `supersearch` for arXiv and Semantic Scholar or `supersearch_public` for the current shared list. Use public queries only. Selected services may receive the full prompt and DDGS can cache it locally.
+
+Changing `supersearch_sources` here affects every public search. An open browser tab with a different source list will stop the run and ask the user to review the change.
 
 **`set_search` query processing mode** — set `search_keyword_extraction` via `council_settings` `update`:
 

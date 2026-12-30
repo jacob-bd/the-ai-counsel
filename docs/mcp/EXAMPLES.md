@@ -164,12 +164,20 @@ Use `council_settings` to check whether the backend can run SuperSearch.
 Example response excerpt
 
 ```json
-{"search_provider": "duckduckgo", "supersearch_available": true}
+{"search_provider":"duckduckgo","supersearch_available":true,"supersearch_available_sources":["ddg","hn","github","arxiv","semantic_scholar"],"supersearch_sources":["ddg","hn","github","arxiv"]}
 ```
 
 The read-only flag reports whether the optional package is installed. If it is false, install the backend’s `supersearch` extra and restart before selecting it. MCP returns false when an older backend omits the flag. A saved `supersearch` selection without the package produces an installation note and skips retrieval.
 
 To use it by default, call `council_settings` with `{"action": "update", "search_provider": "supersearch"}`. Enable search on a public question with `"web_search": true` in a full `council_deliberate` call. Both arXiv and Semantic Scholar may receive the full prompt.
+
+For public repository research, check the locally eligible IDs in `supersearch_available_sources`. To limit public mode to GitHub and Hacker News, update `council_settings` as follows.
+
+```json
+{"action":"update","search_provider":"supersearch_public","supersearch_sources":["github","hn"]}
+```
+
+The list is shared across public-mode searches. You can also copy a list from `supersearch_profiles.general` or `supersearch_profiles.developer`. Both include DDGS, which can send the query to multiple web engines and cache it locally. Source availability is checked locally before each search. Service limits or timeouts can still prevent results.
 
 ---
 

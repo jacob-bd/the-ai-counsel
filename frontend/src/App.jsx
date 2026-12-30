@@ -629,6 +629,9 @@ function App() {
     }
   };
 
+  const displayedSearchSources = (provider) =>
+    availableSearchProviders.find((item) => item.id === provider)?.sources;
+
   const handleStartDebate = async (options) => {
     stopProgressPolling();
     const currentRequestId = ++requestIdRef.current;
@@ -707,7 +710,7 @@ function App() {
 
       await api.sendDebateStream(
         activeConversationId,
-        options,
+        { ...options, expectedSupersearchSources: displayedSearchSources(options.searchProvider) },
         (eventType, event) => {
           switch (eventType) {
             case 'advisor_debate_start':
@@ -997,6 +1000,7 @@ function App() {
       const streamOptions = {
         content,
         searchProvider,
+        expectedSupersearchSources: displayedSearchSources(searchProvider),
         executionMode: effectiveMode,
         councilModels,
         chairmanModel: effectiveMode === 'full' ? chairmanModel : undefined,

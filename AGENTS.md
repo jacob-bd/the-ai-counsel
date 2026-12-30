@@ -326,7 +326,7 @@ curl https://your-endpoint.com/v1/models -H "Authorization: Bearer $API_KEY"
 
 ## Web Search
 
-**Providers**: DuckDuckGo (default, no key), Tavily (API), Brave (API), Serper (API), TinyFish (API), Parallel MCP (no key), Keenable (no key, optional `KEENABLE_API_KEY` env var), SpecStream (API), SearchApi (API), WebRouter (optional extra), and SuperSearch (optional extra). The valid `search_provider` values are `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, and `supersearch`. Add new providers in `backend/search.py` (`SearchProvider` enum) first and update `skills/the-ai-counsel-api/SKILL.md`.
+**Providers**: DuckDuckGo (default, no key), Tavily (API), Brave (API), Serper (API), TinyFish (API), Parallel MCP (no key), Keenable (no key, optional `KEENABLE_API_KEY` env var), SpecStream (API), SearchApi (API), WebRouter (optional extra), and SuperSearch (optional extra). The valid `search_provider` values are `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, and `supersearch_public`. Add new providers in `backend/search.py` (`SearchProvider` enum) first and update `skills/the-ai-counsel-api/SKILL.md`.
 
 **Full Content Fetching**: Jina Reader (`https://r.jina.ai/{url}`) extracts article text for top N results for providers that use it (configurable 0–10 results, default 3). Falls back to summary if fetch fails or yields <500 chars. 25-second timeout per article, 60-second total search budget. Parallel MCP uses its own `web_fetch` tool with a 20-second timeout inside the same total search budget. Keenable fetches the top URLs in one call to its own fetch endpoint (20-second timeout) and keeps the search snippets if that fails.
 
@@ -336,7 +336,9 @@ SpecStream sends the processed search query in a JSON body to `POST https://api.
 
 SearchApi sends the processed search query to `GET https://www.searchapi.io/api/v1/search?engine=google` with its configured API key. More than 10 results needs a second page. When the fetch count is above zero, the first results with a direct link go to Jina Reader. Google redirect links (`google.com/goto`) are not fetched and keep the search snippet. Only named text fields reach the prompt because result rows also carry base64 images. The key test calls `GET /api/v1/me`, which does not run a search.
 
-SuperSearch sends the processed query to arXiv and Semantic Scholar. It supplies paper excerpts and source status without using Full Article Fetch. Check the read-only `supersearch_available` flag in `GET /api/settings` or MCP `council_settings` (`get`). Choose the provider from the Council globe menu or Advisor Setup to enable search in the UI. Run `uv run --extra supersearch pytest backend/tests/test_supersearch.py` to exercise the optional SDK offline.
+SuperSearch retains `supersearch` for arXiv and Semantic Scholar. Only `supersearch_public` uses the ordered `supersearch_sources` in settings.json. Choose General, Developer or individual sources in Settings → Search Providers. Both modes provide excerpts and source status without Full Article Fetch. Check the read-only `supersearch_available` and `supersearch_available_sources` in `GET /api/settings` or MCP `council_settings` (`get`). Choose the provider from the Council globe menu or Advisor Setup to enable search in the UI. Run `uv run --extra supersearch pytest backend/tests/test_supersearch.py` to exercise the optional SDK offline.
+
+For public SuperSearch, Council and Advisor streams send the ordered IDs displayed in the picker as `expected_supersearch_sources`. A mismatch stops the run before any search or model call. Clients that omit this optional check use the current saved list.
 
 **Search Query Processing**:
 - **Direct** (default): Send exact query to search engine

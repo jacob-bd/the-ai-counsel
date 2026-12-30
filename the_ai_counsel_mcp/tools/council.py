@@ -13,7 +13,7 @@ def register(server, base_url: str) -> None:
     """Register council_settings tool."""
 
     @server.tool(description=(
-        "Manage council configuration. action: 'get' (current config, read-only supersearch_available and presets), "
+        "Manage council configuration. action: 'get' (current config, SuperSearch source availability and presets), "
         "'update' (members/chairman/temps/mode/prompts/search/debate/provider toggles/display), "
         "'list_presets', 'save_preset', 'delete_preset', 'set_default_preset'. "
         "save_preset requires preset_name + council_models; optional chairman_model, "
@@ -33,6 +33,7 @@ def register(server, base_url: str) -> None:
         title_prompt: str | None = None,
         query_prompt: str | None = None,
         search_provider: str | None = None,
+        supersearch_sources: list[str] | None = None,
         search_keyword_extraction: str | None = None,
         search_result_count: int | None = None,
         search_hybrid_mode: bool | None = None,
@@ -70,6 +71,10 @@ def register(server, base_url: str) -> None:
                         "execution_mode": settings.get("execution_mode"),
                         "search_provider": settings.get("search_provider"),
                         "supersearch_available": settings.get("supersearch_available") is True,
+                        "supersearch_available_sources": settings.get("supersearch_available_sources", []),
+                        "supersearch_sources": settings.get("supersearch_sources", []),
+                        "supersearch_profiles": settings.get("supersearch_profiles", {}),
+                        "supersearch_source_names": settings.get("supersearch_source_names", {}),
                         "search_keyword_extraction": settings.get("search_keyword_extraction"),
                         "search_result_count": settings.get("search_result_count"),
                         "search_hybrid_mode": settings.get("search_hybrid_mode"),
@@ -148,10 +153,12 @@ def register(server, base_url: str) -> None:
                 if query_prompt is not None:
                     updates["query_prompt"] = query_prompt
                 if search_provider is not None:
-                    valid_search_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch")
+                    valid_search_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch", "supersearch_public")
                     if search_provider not in valid_search_providers:
                         return f"Error: search_provider must be one of: {', '.join(valid_search_providers)}."
                     updates["search_provider"] = search_provider
+                if supersearch_sources is not None:
+                    updates["supersearch_sources"] = supersearch_sources
                 if search_keyword_extraction is not None:
                     if search_keyword_extraction not in ("direct", "yake", "llm"):
                         return "Error: search_keyword_extraction must be direct, yake, or llm."
