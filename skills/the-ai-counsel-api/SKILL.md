@@ -1426,7 +1426,7 @@ For WebRouter, `GET /api/settings` reports `webrouter_available` when the backen
 
 For SpecStream, `GET /api/settings` reports `specstream_api_key_set`. Use `POST /api/settings/test-specstream` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key.
 
-For SearchApi, `GET /api/settings` reports `searchapi_api_key_set`. Use `POST /api/settings/test-searchapi` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key. SearchApi receives the processed search query. `full_content_results` applies to the first results with a direct link. Results with a Google redirect link keep the search snippet.
+For SearchApi, `GET /api/settings` reports `searchapi_api_key_set`. Use `POST /api/settings/test-searchapi` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key. Whitespace-only keys are rejected. Use `{"searchapi_api_key":""}` on `PUT /api/settings` to disconnect. SearchApi receives the processed search query. `full_content_results` applies to the first results with a direct link. Results with a Google redirect link keep the search snippet.
 
 ### Search Query Processing Mode
 

@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 
 import httpx
 import pytest
@@ -185,6 +186,19 @@ async def test_http_errors(searchapi_key, caplog, status, expected):
 
 
 @respx.mock
+@pytest.mark.parametrize("status", [200, 500])
+async def test_httpx_does_not_log_search_queries(searchapi_key, caplog, status):
+    caplog.set_level(logging.INFO, logger="httpx")
+    _mock_search(return_value=_reply(_row()) if status == 200 else httpx.Response(status))
+    query = "private-query-marker"
+    await search._search_searchapi(query, max_results=12, full_content_results=0)
+    assert query not in caplog.text
+    assert KEY not in caplog.text
+    if status == 500:
+        assert "SearchApi search returned HTTP 500" in caplog.text
+
+
+@respx.mock
 async def test_timeout_covers_the_whole_reply(searchapi_key, monkeypatch):
     monkeypatch.setattr(search, "SEARCHAPI_TIMEOUT", 0.05)
 
@@ -246,6 +260,20 @@ def test_settings_store_and_reset_key(counsel_client, tmp_path):
     payload = counsel_client.get("/api/settings").json()
     assert payload["searchapi_api_key_set"] is False
     assert payload["search_provider"] == "duckduckgo"
+
+
+def test_whitespace_cannot_validate_or_clear_a_saved_key(counsel_client):
+    assert counsel_client.put("/api/settings", json={"searchapi_api_key": KEY}).status_code == 200
+    with respx.mock:
+        account = respx.get(ME_URL).respond(200, json={"account": {}})
+        blank = counsel_client.post("/api/settings/test-searchapi", json={"api_key": "   "})
+        assert blank.json()["success"] is False
+        assert not account.called
+        assert counsel_client.put("/api/settings", json={"searchapi_api_key": "   "}).status_code == 400
+        assert counsel_client.post("/api/settings/test-searchapi", json={}).json()["success"]
+        assert account.calls.last.request.headers["Authorization"] == f"Bearer {KEY}"
+    assert counsel_client.put("/api/settings", json={"searchapi_api_key": ""}).status_code == 200
+    assert not counsel_client.get("/api/settings").json()["searchapi_api_key_set"]
 
 
 def test_key_test_endpoint_does_not_search(counsel_client):

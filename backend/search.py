@@ -516,6 +516,14 @@ SEARCHAPI_TIMEOUT = 30
 SEARCHAPI_NO_RESULTS = "Google didn't return any results."
 _DATA_IMAGE = re.compile(r"data:image/[^\s)\"'<>]*", re.IGNORECASE)
 
+
+def _exclude_searchapi_request_log(record: logging.LogRecord) -> bool:
+    # HTTPX logs the full GET URL at INFO, including the user's prompt in q.
+    return f"{SEARCHAPI_API_URL}/search?" not in record.getMessage()
+
+
+logging.getLogger("httpx").addFilter(_exclude_searchapi_request_log)
+
 # Persistent HTTP clients for connection pooling
 _async_client: Optional[httpx.AsyncClient] = None
 _sync_client: Optional[httpx.Client] = None

@@ -1961,6 +1961,9 @@ async def update_app_settings(request: UpdateSettingsRequest):
         updates["specstream_api_key"] = request.specstream_api_key
 
     if request.searchapi_api_key is not None:
+        # Only the explicit empty string used by Disconnect may clear a saved key.
+        if request.searchapi_api_key.isspace():
+            raise HTTPException(status_code=400, detail="Invalid SearchApi API key")
         updates["searchapi_api_key"] = request.searchapi_api_key
 
     if request.openrouter_api_key is not None:
@@ -2399,7 +2402,9 @@ async def test_searchapi_api(request: TestSearchapiRequest):
     """Test SearchApi API key with the account endpoint. This does not run a search."""
     import httpx
 
-    api_key = (resolve_api_key("searchapi", request.api_key) or "").strip()
+    if request.api_key is not None and not request.api_key.strip():
+        return {"success": False, "message": "Invalid API key"}
+    api_key = resolve_api_key("searchapi", request.api_key)
     if not api_key:
         return {"success": False, "message": "No API key provided or configured"}
     if not is_valid_searchapi_key(api_key):

@@ -423,7 +423,7 @@ export default function SearchSettings({
                                         placeholder={settings?.searchapi_api_key_set ? '••••••••••••••••' : t('Enter SearchApi API key')}
                                         value={searchapiApiKey}
                                         onChange={e => {
-                                            setSearchapiApiKey(e.target.value);
+                                            setSearchapiApiKey(e.target.value.trim());
                                             if (setSearchapiTestResult) setSearchapiTestResult(null);
                                         }}
                                         className={settings?.searchapi_api_key_set && !searchapiApiKey ? 'key-configured' : ''}

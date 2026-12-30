@@ -28,6 +28,8 @@ SuperSearch uses no API key. The read-only `supersearch_available` flag reflects
 
 ## Disconnect vs Reset
 
+For SearchApi, **Retest** checks the configured key without saving it again. Pasting only spaces leaves the saved key intact. Use **Disconnect** to remove it.
+
 | Action | Where | What it does |
 |--------|-------|----------------|
 | **Disconnect** (per provider) | LLM API Keys / Search / OAuth | Clears that secret; ignores env override for that id until you save a new key; disables that source |
