@@ -223,6 +223,7 @@ Ground your council's or advisors' responses in real-time information:
 | **Parallel MCP** | Free | Web search and article fetching with no API key |
 | **Keenable** | Free | Web search and article fetching with no API key (rate-limited per IP); optional `KEENABLE_API_KEY` |
 | **SpecStream** | API Key | Search results with the best passages read from each page |
+| **SearchApi** | API Key | Google results with article fetching |
 | **WebRouter** | Keyless | Optional search and article fetching with fallback between Nimble and Tavily |
 | **SuperSearch** | Keyless | Paper excerpts or a public search across web, discussions, repositories and papers, with status per source |
 
@@ -261,6 +262,8 @@ Use public questions only. The [SuperSearch SDK](https://pypi.org/project/hermes
 In Council, expand **Web Search** to see which sources returned, timed out or failed. The SDK waits up to 15 seconds. Results alternate across sources up to the configured limit, with duplicate URLs combined. Both options skip **Full Article Fetch**. Source limits apply and [local credential checks](docs/CREDENTIALS.md) can exclude sources. To remove both options, switch providers, run `uv sync` with any other extras you want to keep, and restart.
 
 Choose **SpecStream** in Settings → Search Providers and enter a SpecStream API key (or set `SPECSTREAM_API_KEY`). Each result includes the best passages SpecStream read from the page. When **Full Article Fetch** is above 0, the top pages are fetched through the SpecStream Extract API instead of Jina Reader. Set it to 0 to use the passages alone. SpecStream keeps search history by default and offers zero retention per API key ([security and retention](https://specstream.ai/security#what-we-keep-of-your-queries-and-pages)).
+
+Choose **SearchApi** in Settings → Search Providers and enter a SearchApi API key (or set `SEARCHAPI_API_KEY`). It sends your query, which can include your full prompt, to SearchApi and returns Google results ([API reference](https://www.searchapi.io/docs/google)). Google can return a redirect link in place of the page URL. These results name the site in `Source` and keep the search snippet. **Full Article Fetch** uses the first results that have a direct link.
 
 ### Temperature Controls
 

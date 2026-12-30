@@ -18,7 +18,7 @@ The file store is **not** encrypted — anyone who can read the file can read th
 ## What is stored
 
 - LLM API keys (OpenRouter, Groq, OpenCode, OpenAI, Anthropic, Google, …)
-- Search provider keys (Tavily, Brave, Serper, TinyFish, SpecStream). Keenable reads its optional key from `KEENABLE_API_KEY`; Disconnect All suppresses it and switches Keenable to keyless search.
+- Search provider keys (Tavily, Brave, Serper, TinyFish, SpecStream, SearchApi). Keenable reads its optional key from `KEENABLE_API_KEY`; Disconnect All suppresses it and switches Keenable to keyless search.
 - Custom endpoint API key
 - Subscription OAuth blobs (xAI SuperGrok, ChatGPT Plus/Pro, GitHub Copilot)
 
@@ -29,6 +29,8 @@ SuperSearch uses no API key. The read-only `supersearch_available` flag reflects
 Check `supersearch_available_sources` for local eligibility. The SDK can use environment credentials automatically, so the backend skips GitHub when `GITHUB_TOKEN` is set. If `NETRC` is set or a default netrc file exists, it skips all sources that use Requests (both paper indexes, Hacker News and GitHub). Skipped sources appear as unsupported. No substitute source is contacted.
 
 ## Disconnect vs Reset
+
+For SearchApi, **Retest** checks the configured key without saving it again. Pasting only spaces leaves the saved key intact. Use **Disconnect** to remove it.
 
 | Action | Where | What it does |
 |--------|-------|----------------|

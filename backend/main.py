@@ -22,7 +22,10 @@ from .council import generate_conversation_title, generate_search_query, stage1_
 from .config import get_chairman_model, get_council_models
 from .costs import build_advisor_cost_report, build_council_cost_report, build_iterative_debate_cost_report
 from .model_preflight import build_preflight_error_message, preflight_models
-from .search import SPECSTREAM_API_URL, SearchProvider, perform_web_search, valid_supersearch_sources
+from .search import (
+    SEARCHAPI_API_URL, SPECSTREAM_API_URL, SearchProvider,
+    is_valid_searchapi_key, perform_web_search, valid_supersearch_sources,
+)
 from .settings import (
     get_settings,
     save_settings,
@@ -1723,6 +1726,7 @@ class UpdateSettingsRequest(BaseModel):
     brave_api_key: Optional[str] = None
     tinyfish_api_key: Optional[str] = None
     specstream_api_key: Optional[str] = None
+    searchapi_api_key: Optional[str] = None
     openrouter_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     anthropic_api_key: Optional[str] = None
@@ -1967,6 +1971,12 @@ async def update_app_settings(request: UpdateSettingsRequest):
 
     if request.specstream_api_key is not None:
         updates["specstream_api_key"] = request.specstream_api_key
+
+    if request.searchapi_api_key is not None:
+        # Only the explicit empty string used by Disconnect may clear a saved key.
+        if request.searchapi_api_key.isspace():
+            raise HTTPException(status_code=400, detail="Invalid SearchApi API key")
+        updates["searchapi_api_key"] = request.searchapi_api_key
 
     if request.openrouter_api_key is not None:
         updates["openrouter_api_key"] = request.openrouter_api_key
@@ -2392,6 +2402,44 @@ async def test_specstream_api(request: TestSpecstreamRequest):
         return {"success": False, "message": "Request timed out"}
     except httpx.RequestError:
         return {"success": False, "message": "Could not reach SpecStream"}
+
+
+class TestSearchapiRequest(BaseModel):
+    """Request to test SearchApi API key."""
+    api_key: str | None = None
+
+
+@app.post("/api/settings/test-searchapi")
+async def test_searchapi_api(request: TestSearchapiRequest):
+    """Test SearchApi API key with the account endpoint. This does not run a search."""
+    import httpx
+
+    if request.api_key is not None and not request.api_key.strip():
+        return {"success": False, "message": "Invalid API key"}
+    api_key = resolve_api_key("searchapi", request.api_key)
+    if not api_key:
+        return {"success": False, "message": "No API key provided or configured"}
+    if not is_valid_searchapi_key(api_key):
+        return {"success": False, "message": "Invalid API key"}
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(
+                f"{SEARCHAPI_API_URL}/me",
+                headers={"Authorization": f"Bearer {api_key}"},
+            )
+
+            if response.status_code == 200:
+                return {"success": True, "message": "API key is valid"}
+            elif response.status_code == 401:
+                return {"success": False, "message": "Invalid API key"}
+            else:
+                return {"success": False, "message": f"API error: {response.status_code}"}
+
+    except httpx.TimeoutException:
+        return {"success": False, "message": "Request timed out"}
+    except httpx.RequestError:
+        return {"success": False, "message": "Could not reach SearchApi"}
 
 
 class TestOpenRouterRequest(BaseModel):

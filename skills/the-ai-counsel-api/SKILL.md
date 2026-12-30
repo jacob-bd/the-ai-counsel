@@ -659,6 +659,7 @@ curl -X PUT http://localhost:8001/api/settings \
 | Brave | `brave_api_key` |
 | Serper | `serper_api_key` |
 | SpecStream | `specstream_api_key` |
+| SearchApi | `searchapi_api_key` |
 
 Note: `GET /api/settings` returns `*_api_key_set` booleans for security — it never returns plaintext keys. `GET /api/settings/export` does return plaintext keys but is admin-gated: it only accepts requests from loopback, or from callers presenting `Authorization: Bearer $LLM_COUNCIL_ADMIN_TOKEN` when that env var is set. Do not invoke `/api/settings/export` automatically on behalf of a user; treat it as a manual administrative action.
 
@@ -935,7 +936,7 @@ print("Verdict:", result["verdict"]["content"])
 | `model_assignments` | object | No | — | Per-persona overrides: `{"skeptic": "openai:gpt-4.1"}` |
 | `max_rounds` | integer | No | `advisor_default_rounds` setting | Number of rounds (3–10) |
 | `web_search` | boolean | No | `false` | Enable web search context |
-| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `webrouter`, `supersearch`, `supersearch_public` |
+| `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, `supersearch_public` |
 
 Advisor response rows include `word_count`, `word_limit`, `word_limit_exceeded`, and optional `warning`. Exceeding the word limit is treated as guidance failure, not a model failure: the response is kept and surfaced with a warning.
 
@@ -1412,12 +1413,17 @@ curl -X PUT http://localhost:8001/api/settings \
   -H "Content-Type: application/json" \
   -d '{"search_provider": "specstream", "specstream_api_key": "..."}'
 
+# Switch to SearchApi
+curl -X PUT http://localhost:8001/api/settings \
+  -H "Content-Type: application/json" \
+  -d '{"search_provider": "searchapi", "searchapi_api_key": "..."}'
+
 # Select only GitHub repositories and Hacker News for public questions
 curl -X PUT http://localhost:8001/api/settings \
   -H "Content-Type: application/json" \
   -d '{"search_provider":"supersearch_public","supersearch_sources":["github","hn"]}'
 
-# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable, specstream, webrouter, supersearch, supersearch_public
+# Valid providers: duckduckgo, tavily, brave, serper, tinyfish, parallel, keenable, specstream, searchapi, webrouter, supersearch, supersearch_public
 # duckduckgo, parallel, keenable, webrouter and both SuperSearch options require no key
 ```
 
@@ -1428,6 +1434,8 @@ After installing the optional `supersearch` extra and restarting, check `superse
 For WebRouter, `GET /api/settings` reports `webrouter_available` when the backend runs on Python 3.11+ with the optional extra installed. Set `search_provider` to `webrouter` to use keyless Nimble and Tavily for searches and article fetching.
 
 For SpecStream, `GET /api/settings` reports `specstream_api_key_set`. Use `POST /api/settings/test-specstream` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key.
+
+For SearchApi, `GET /api/settings` reports `searchapi_api_key_set`. Use `POST /api/settings/test-searchapi` with `{"api_key":"..."}` to test a new key or `{}` to retest the configured key. Whitespace-only keys are rejected. Use `{"searchapi_api_key":""}` on `PUT /api/settings` to disconnect. SearchApi receives the processed search query. `full_content_results` applies to the first results with a direct link. Results with a Google redirect link keep the search snippet.
 
 ### Search Query Processing Mode
 
