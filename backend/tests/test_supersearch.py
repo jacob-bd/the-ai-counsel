@@ -245,3 +245,37 @@ async def test_degraded_and_deadline(services, monkeypatch):
         assert "unavailable" in result["results"] and "Hacker News timed_out" in result["results"]
     finally:
         release.set()
+
+
+@pytest.mark.parametrize("path", ["message/stream", "message/debate", "debate/stream"])
+@pytest.mark.parametrize("changed", [False, True])
+def test_stream_checks_displayed_sources_before_search(
+    path, changed, tmp_path, monkeypatch, fake_keyring,
+):
+    monkeypatch.setattr(storage, "DATA_DIR", str(tmp_path / "conversations"))
+    monkeypatch.setattr(main, "_run_model_preflight", AsyncMock(return_value=""))
+    monkeypatch.setattr(main, "generate_conversation_title", AsyncMock(return_value="Test"))
+    # Stop at the search boundary to exercise all three routes without model calls.
+    lookup = AsyncMock(side_effect=RuntimeError("mock search reached"))
+    monkeypatch.setattr(main, "perform_web_search", lookup)
+    with TestClient(main.app) as client:
+        assert client.put("/api/settings", json={"supersearch_sources": ["hn"]}).is_success
+        shown = client.get("/api/settings").json()["supersearch_sources"]
+        if changed:
+            assert client.put("/api/settings", json={"supersearch_sources": ["hn", "ddg"]}).is_success
+        conversation = client.post("/api/conversations", json={}).json()
+        payload = {"search_provider": "supersearch_public", "expected_supersearch_sources": shown}
+        if path == "debate/stream":
+            payload.update(question="Voyager", persona_ids=["one", "two"])
+        else:
+            payload.update(content="Voyager", council_models=["openai:fixture"])
+        response = client.post(f"/api/conversations/{conversation['id']}/{path}", json=payload)
+
+    if changed:
+        assert "SuperSearch sources changed" in response.text
+        lookup.assert_not_awaited()
+        main.generate_conversation_title.assert_not_awaited()
+    else:
+        assert "mock search reached" in response.text
+        lookup.assert_awaited_once()
+        assert lookup.await_args.kwargs["supersearch_sources"] == ["hn"]

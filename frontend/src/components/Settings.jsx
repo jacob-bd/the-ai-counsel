@@ -245,11 +245,12 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
   useEffect(() => {
     if (!settings || isInitialLoadRef.current) return;
 
+    const sourcesChanged = JSON.stringify(supersearchSources) !== JSON.stringify(settings.supersearch_sources || []);
     const settingsChanged =
       selectedSearchProvider !== (settings.search_provider || 'duckduckgo') ||
       searchKeywordExtraction !== (settings.search_keyword_extraction || 'direct') ||
       fullContentResults !== (settings.full_content_results ?? 3) ||
-      JSON.stringify(supersearchSources) !== JSON.stringify(settings.supersearch_sources || []) ||
+      sourcesChanged ||
       searchResultCount !== (settings.search_result_count ?? 8) ||
       searchHybridMode !== (settings.search_hybrid_mode ?? true) ||
       showFreeOnly !== (settings.show_free_only ?? false) ||
@@ -294,7 +295,7 @@ export default function Settings({ onClose, ollamaStatus, onRefreshOllama, initi
           search_provider: selectedSearchProvider,
           search_keyword_extraction: searchKeywordExtraction,
           full_content_results: fullContentResults,
-          ...(supersearchSources.length && { supersearch_sources: supersearchSources }),
+          ...(sourcesChanged && supersearchSources.length && { supersearch_sources: supersearchSources }),
           search_result_count: searchResultCount,
           search_hybrid_mode: searchHybridMode,
           show_free_only: showFreeOnly,

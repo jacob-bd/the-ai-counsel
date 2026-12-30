@@ -296,6 +296,7 @@ export default {
   "These sources apply to all public searches, including saved advisor presets. No articles are fetched.": "這些來源適用於所有公開搜尋，包括已儲存的顧問預設組合。不會擷取文章全文。",
   "General search": "一般搜尋",
   "Developer search": "開發者搜尋",
+  "SuperSearch sources changed. Review Search Providers in Settings and try again.": "SuperSearch 來源已變更。請前往設定檢查搜尋服務，然後再試一次。",
   " (unavailable locally)": "（本機無法使用）",
   "Full Article Fetch": "擷取完整文章",
   "Fetch article text for the top search results.": "擷取排名靠前的搜尋結果全文。",

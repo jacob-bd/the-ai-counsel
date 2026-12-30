@@ -434,6 +434,8 @@ async def stream_deliberation(query, models, chairman=None, web_search=False, ba
 
 These fields are optional. If omitted, the global config is used. They **never mutate** settings.
 
+When using `"search_provider":"supersearch_public"` on `/message/stream`, `/message/debate` or `/debate/stream`, clients can include `"expected_supersearch_sources":["github","hn"]` to check the ordered list shown to the user. If it differs from the saved list, the stream returns `error` (Council) or `advisor_error` (Advisors) before contacting a search provider or model. Omit this field to use the current saved list.
+
 ---
 
 ### 5. Multi-Turn Conversations (Follow-Up Questions)
@@ -937,6 +939,7 @@ print("Verdict:", result["verdict"]["content"])
 | `max_rounds` | integer | No | `advisor_default_rounds` setting | Number of rounds (3–10) |
 | `web_search` | boolean | No | `false` | Enable web search context |
 | `search_provider` | string | No | — | `duckduckgo`, `tavily`, `brave`, `serper`, `tinyfish`, `parallel`, `keenable`, `specstream`, `searchapi`, `webrouter`, `supersearch`, `supersearch_public` |
+| `expected_supersearch_sources` | string[] | No | — | For `supersearch_public`, stop if the ordered list differs from the shared setting. |
 
 Advisor response rows include `word_count`, `word_limit`, `word_limit_exceeded`, and optional `warning`. Exceeding the word limit is treated as guidance failure, not a model failure: the response is kept and surfaced with a warning.
 

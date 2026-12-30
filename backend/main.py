@@ -408,6 +408,7 @@ class StartDebateRequest(BaseModel):
     max_rounds: int = 3
     web_search: bool = False
     search_provider: Optional[str] = None
+    expected_supersearch_sources: Optional[List[str]] = None
     documents: Optional[List[Dict[str, Any]]] = None
 
 
@@ -423,6 +424,10 @@ class SendMessageRequest(BaseModel):
     chairman_model: Optional[str] = None
     debate_rounds: Optional[int] = None
     documents: Optional[List[Dict[str, Any]]] = None
+
+
+class StreamMessageRequest(SendMessageRequest):
+    expected_supersearch_sources: Optional[List[str]] = None
 
 
 class AskRequest(BaseModel):
@@ -499,6 +504,20 @@ def _validate_execution_mode(mode: str) -> None:
     valid = ("chat_only", "chat_ranking", "full")
     if mode not in valid:
         raise HTTPException(status_code=400, detail=f"Invalid execution_mode. Must be one of: {list(valid)}")
+
+
+def _stream_search_settings(body: StreamMessageRequest | StartDebateRequest) -> Optional[Settings]:
+    """Use the same settings snapshot for checking the picker and running the search."""
+    if not (body.search_provider or body.web_search):
+        return None
+    settings = get_settings()
+    expected = body.expected_supersearch_sources
+    if expected is not None and (
+        (body.search_provider or settings.search_provider) != SearchProvider.SUPERSEARCH_PUBLIC
+        or expected != settings.supersearch_sources
+    ):
+        raise ValueError("SuperSearch sources changed. Review Search Providers in Settings and try again.")
+    return settings
 
 
 def _apply_search_env(settings: Settings, provider_override: Optional[str] = None) -> SearchProvider:
@@ -798,7 +817,7 @@ async def get_conversation_progress(conversation_id: str):
 
 
 @app.post("/api/conversations/{conversation_id}/message/stream")
-async def send_message_stream(conversation_id: str, body: SendMessageRequest, request: Request):
+async def send_message_stream(conversation_id: str, body: StreamMessageRequest, request: Request):
     """Send a message and stream the 3-stage council process."""
     conversation = storage.get_conversation(conversation_id)
     if conversation is None:
@@ -820,6 +839,7 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
         try:
             effective_content, attachments = _prepare_document_context(body.content, body.documents)
             storage.add_user_message(conversation_id, body.content, conversation=conversation, attachments=attachments)
+            settings = _stream_search_settings(body)
 
             preflight_error = await _run_model_preflight(
                 _build_council_preflight_models(body),
@@ -838,11 +858,10 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
 
             search_context = ""
             search_query = ""
-            if body.search_provider or body.web_search:
+            if settings is not None:
                 if await request.is_disconnected():
                     raise asyncio.CancelledError("Client disconnected")
 
-                settings = get_settings()
                 provider = _apply_search_env(settings, body.search_provider)
 
                 _active_runs[conversation_id]["stage"] = "search"
@@ -1054,7 +1073,7 @@ async def send_message_stream(conversation_id: str, body: SendMessageRequest, re
 
 
 @app.post("/api/conversations/{conversation_id}/message/debate")
-async def send_debate_message_stream(conversation_id: str, body: SendMessageRequest, request: Request):
+async def send_debate_message_stream(conversation_id: str, body: StreamMessageRequest, request: Request):
     """Send a message and stream the multi-round iterative debate process."""
     conversation = storage.get_conversation(conversation_id)
     if conversation is None:
@@ -1081,6 +1100,7 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
         try:
             effective_content, attachments = _prepare_document_context(body.content, body.documents)
             storage.add_user_message(conversation_id, body.content, conversation=conversation, attachments=attachments)
+            settings = _stream_search_settings(body)
 
             preflight_error = await _run_model_preflight(
                 _build_council_preflight_models(body),
@@ -1099,11 +1119,10 @@ async def send_debate_message_stream(conversation_id: str, body: SendMessageRequ
 
             search_context = ""
             search_query = ""
-            if body.search_provider or body.web_search:
+            if settings is not None:
                 if await request.is_disconnected():
                     raise asyncio.CancelledError("Client disconnected")
 
-                settings = get_settings()
                 provider = _apply_search_env(settings, body.search_provider)
 
                 yield f"data: {json.dumps({'type': 'search_start', 'data': {'provider': provider.value}})}\n\n"
@@ -1397,8 +1416,8 @@ async def start_debate_stream(conversation_id: str, body: StartDebateRequest, re
             storage.add_user_message(conversation_id, body.question, conversation=conversation, attachments=attachments)
 
             search_context = ""
-            if body.search_provider or body.web_search:
-                settings = get_settings()
+            settings = _stream_search_settings(body)
+            if settings is not None:
                 event = {"type": "advisor_search_start"}
                 _update_advisor_run(conversation_id, event)
                 yield f"data: {json.dumps(event)}\n\n"

@@ -257,6 +257,8 @@ To compare a project's repository with public discussion and papers, open **Sett
 
 In the Council globe menu or Advisor Setup, choose the SuperSearch option labeled with the sources you selected, for example **SuperSearch (GitHub, Hacker News)**. Saving a default alone leaves Council web search off. An active selection can carry over to another chat, so check the globe before sending.
 
+If another tab or an MCP client changes the shared list, the app stops the request before searching. Reopen **Settings → Search Providers**, review the sources, close Settings and try again.
+
 Use public questions only. The [SuperSearch SDK](https://pypi.org/project/hermes-supersearch/) runs locally and sends the processed query, potentially your full prompt, to selected services. The SDK shortens longer queries for GitHub and Hacker News. DDGS can contact multiple web engines. SuperSearch can reuse cached DDGS results for 24 hours. Files containing the query and results can remain in `~/.supersearch/cache` (or `SUPERSEARCH_CACHE_DIR`) until cleared. Paper mode skips that cache. Conversations can retain queries and results, and backend logs can include query URLs.
 
 In Council, expand **Web Search** to see which sources returned, timed out or failed. The SDK waits up to 15 seconds. Results alternate across sources up to the configured limit, with duplicate URLs combined. Both options skip **Full Article Fetch**. Source limits apply and [local credential checks](docs/CREDENTIALS.md) can exclude sources. To remove both options, switch providers, run `uv sync` with any other extras you want to keep, and restart.

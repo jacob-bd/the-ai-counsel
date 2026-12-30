@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - SuperSearch skips sources that could pick up credentials from netrc or `GITHUB_TOKEN` and shows their status alongside results.
+- Council and Advisors stop before searching if the public SuperSearch list has changed since the picker loaded. Long source names wrap in Advisor Setup on narrow screens.
 
 ## [0.16.2] - 2026-12-22
 

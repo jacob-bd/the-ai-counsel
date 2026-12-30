@@ -341,6 +341,8 @@ If settings fetch fails while backend is up: includes `"settings_error": "..."`.
 
 [Check availability](EXAMPLES.md#check-paper-search-availability) with `council_settings` before choosing `supersearch` for arXiv and Semantic Scholar or `supersearch_public` for the current shared list. Use public queries only. Selected services may receive the full prompt and DDGS can cache it locally.
 
+Changing `supersearch_sources` here affects every public search. An open browser tab with a different source list will stop the run and ask the user to review the change.
+
 **`set_search` query processing mode** — set `search_keyword_extraction` via `council_settings` `update`:
 
 | Value | Behaviour |

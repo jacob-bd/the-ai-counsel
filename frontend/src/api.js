@@ -42,7 +42,11 @@ export function buildAvailableSearchProviders(settings) {
     providers.push({ id: 'supersearch', name: 'SuperSearch (papers)' });
     if (settings.supersearch_sources?.length) {
       const sources = settings.supersearch_sources.map(id => settings.supersearch_source_names[id]);
-      providers.push({ id: 'supersearch_public', name: 'SuperSearch (' + sources.join(', ') + ')' });
+      providers.push({
+        id: 'supersearch_public',
+        name: 'SuperSearch (' + sources.join(', ') + ')',
+        sources: settings.supersearch_sources,
+      });
     }
   }
   return providers;
@@ -509,6 +513,7 @@ export const api = {
       tiebreaker_model: options.tiebreakerModel || null,
       max_rounds: options.maxRounds || 3,
       search_provider: options.searchProvider || null,
+      expected_supersearch_sources: options.expectedSupersearchSources,
     };
     if (options.documents && options.documents.length > 0) {
       body.documents = options.documents;
@@ -558,6 +563,7 @@ export const api = {
     const body = {
       content,
       search_provider: searchProvider,
+      expected_supersearch_sources: options.expectedSupersearchSources,
       execution_mode: executionMode,
     };
     if (councilModels && councilModels.length > 0) {
@@ -606,6 +612,7 @@ export const api = {
     const body = {
       content,
       search_provider: searchProvider,
+      expected_supersearch_sources: options.expectedSupersearchSources,
       execution_mode: executionMode,
       debate_rounds: debateRounds,
     };

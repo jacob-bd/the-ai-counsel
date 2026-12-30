@@ -338,6 +338,8 @@ SearchApi sends the processed search query to `GET https://www.searchapi.io/api/
 
 SuperSearch retains `supersearch` for arXiv and Semantic Scholar. Only `supersearch_public` uses the ordered `supersearch_sources` in settings.json. Choose General, Developer or individual sources in Settings → Search Providers. Both modes provide excerpts and source status without Full Article Fetch. Check the read-only `supersearch_available` and `supersearch_available_sources` in `GET /api/settings` or MCP `council_settings` (`get`). Choose the provider from the Council globe menu or Advisor Setup to enable search in the UI. Run `uv run --extra supersearch pytest backend/tests/test_supersearch.py` to exercise the optional SDK offline.
 
+For public SuperSearch, Council and Advisor streams send the ordered IDs displayed in the picker as `expected_supersearch_sources`. A mismatch stops the run before any search or model call. Clients that omit this optional check use the current saved list.
+
 **Search Query Processing**:
 - **Direct** (default): Send exact query to search engine
 - **YAKE**: Extract keywords first (useful for long prompts)
