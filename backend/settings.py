@@ -126,6 +126,7 @@ class Settings(BaseModel):
     serper_api_key: Optional[str] = None
     tinyfish_api_key: Optional[str] = None
     specstream_api_key: Optional[str] = None
+    searchapi_api_key: Optional[str] = None
     openrouter_api_key: Optional[str] = None
     openai_api_key: Optional[str] = None
     anthropic_api_key: Optional[str] = None

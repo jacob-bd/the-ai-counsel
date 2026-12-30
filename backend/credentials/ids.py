@@ -20,6 +20,7 @@ KNOWN_SECRET_IDS: List[str] = [
     "api:tinyfish",
     "api:keenable",
     "api:specstream",
+    "api:searchapi",
     "oauth:xai-oauth",
     "oauth:openai-oauth",
     "oauth:github-copilot",
@@ -42,6 +43,7 @@ SETTINGS_FIELD_TO_SECRET_ID: Dict[str, str] = {
     "serper_api_key": "api:serper",
     "tinyfish_api_key": "api:tinyfish",
     "specstream_api_key": "api:specstream",
+    "searchapi_api_key": "api:searchapi",
 }
 
 SECRET_ID_TO_SETTINGS_FIELD: Dict[str, str] = {v: k for k, v in SETTINGS_FIELD_TO_SECRET_ID.items()}
@@ -63,6 +65,7 @@ ENV_OVERRIDES: Dict[str, str] = {
     "api:tinyfish": "TINYFISH_API_KEY",
     "api:keenable": "KEENABLE_API_KEY",
     "api:specstream": "SPECSTREAM_API_KEY",
+    "api:searchapi": "SEARCHAPI_API_KEY",
 }
 
 OAUTH_PROVIDER_IDS = ("xai-oauth", "openai-oauth", "github-copilot")

@@ -279,9 +279,27 @@ async def test_set_search_provider_specstream_with_key(server):
 
 
 @pytest.mark.asyncio
+async def test_set_search_provider_searchapi_with_key(server):
+    with respx.mock:
+        update = respx.put("http://test:8001/api/settings").mock(
+            return_value=httpx.Response(200, json={"success": True})
+        )
+        result = await server.call_tool("providers", {"action": "set_search",
+            "provider": "searchapi",
+            "api_key": "sa-key-abc123",
+        })
+        text = get_text(result)
+        assert "searchapi" in text
+        assert json.loads(update.calls.last.request.content) == {
+            "search_provider": "searchapi",
+            "searchapi_api_key": "sa-key-abc123",
+        }
+
+
+@pytest.mark.asyncio
 async def test_set_search_provider_valid_options(server):
     """All valid provider names should succeed (mocked backend)."""
-    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "webrouter", "supersearch")
+    valid_providers = ("duckduckgo", "tavily", "brave", "serper", "tinyfish", "parallel", "keenable", "specstream", "searchapi", "webrouter", "supersearch")
     for provider in valid_providers:
         with respx.mock:
             respx.put("http://test:8001/api/settings").mock(

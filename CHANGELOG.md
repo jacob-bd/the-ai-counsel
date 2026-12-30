@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- SearchApi as an optional web search provider for Council and Advisors. Requires a SearchApi API key (`SEARCHAPI_API_KEY` or Settings → Search Providers), returns Google results, and fetches top articles through Jina Reader.
+
 ## [0.16.2] - 2026-12-22
 
 ### Added
