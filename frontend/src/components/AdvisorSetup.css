@@ -976,7 +976,10 @@
   position: relative;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 /* The config-row section must sit above sibling sections so the
@@ -992,6 +995,9 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   padding: 5px 12px;
   border-radius: 20px;
   border: 1px solid var(--border-glass);
@@ -1001,7 +1007,10 @@
   font-size: calc(12px * var(--font-scale));
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
 }
 
 .advisor-setup__search-btn:hover {
@@ -1016,6 +1025,7 @@
 }
 
 .advisor-setup__search-chevron {
+  flex-shrink: 0;
   font-size: calc(14px * var(--font-scale));
   opacity: 0.6;
   transition: transform 0.15s;
@@ -1025,7 +1035,9 @@
   position: absolute;
   top: calc(100% + 8px);
   left: 0;
-  min-width: 170px;
+  box-sizing: border-box;
+  min-width: min(170px, 100%);
+  max-width: 100%;
   background: var(--bg-card);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -1041,8 +1053,9 @@
 
 .advisor-setup__search-option {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
+  box-sizing: border-box;
   padding: 8px 10px;
   border-radius: 8px;
   border: none;
@@ -1053,7 +1066,15 @@
   cursor: pointer;
   text-align: left;
   width: 100%;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  white-space: normal;
   transition: background 0.15s, color 0.15s;
+}
+
+.advisor-setup__search-btn > span:first-child,
+.advisor-setup__search-option > span:first-child {
+  flex-shrink: 0;
 }
 
 .advisor-setup__search-option:hover {
