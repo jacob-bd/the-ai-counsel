@@ -511,7 +511,7 @@ wheels = [
 
 [[package]]
 name = "hermes-supersearch"
-version = "0.13.2"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -526,9 +526,9 @@ dependencies = [
     { name = "requests" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/40/2b/9baf298d90a9a4d98f0a7b20ff19f78e9d4440fdbf73ea7603b71cc50317/hermes_supersearch-0.13.2.tar.gz", hash = "sha256:10bea2ccbd2b6813542a0cbd30a8ce517b5687e82d68ff59864be63d1c71160d", size = 219304, upload-time = "2026-12-14T10:25:40.548Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/45/6d38af7cce9d23086360cde89e1bbebd37b4c1cc2f6380a7ad03f8c2aa59/hermes_supersearch-0.14.0.tar.gz", hash = "sha256:41fe8aa526211c3f474885d89119367e3f6cb9501d6258ad5eac2531e53227b9", size = 326763, upload-time = "2026-12-31T23:43:15.695Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/67/49/d74caae4bc207094a30df4cfa942cb3cfb9bb0d82322eb76ff7827c85a66/hermes_supersearch-0.13.2-py3-none-any.whl", hash = "sha256:ffcbde78bd939a1402da4edc65eee5629c52fb6befe0611d592242e28e3f4d0a", size = 125411, upload-time = "2026-12-14T10:25:39.422Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/90/80901eb3ade72c883e7a3d73f2995a18b93ff7761fbc8652127f4b69c814/hermes_supersearch-0.14.0-py3-none-any.whl", hash = "sha256:93810c60f5930a0915adab884d2c4d51c5face1d2b1b7968c95b451847623be5", size = 152372, upload-time = "2026-12-31T23:43:14.278Z" },
 ]
 
 [[package]]
@@ -2201,7 +2201,7 @@ requires-dist = [
     { name = "anyio", specifier = ">=4.5" },
     { name = "ddgs", specifier = ">=8.0.0" },
     { name = "fastapi", specifier = ">=0.115.0" },
-    { name = "hermes-supersearch", marker = "extra == 'supersearch'", specifier = "==0.13.2" },
+    { name = "hermes-supersearch", marker = "extra == 'supersearch'", specifier = "==0.14.0" },
     { name = "httpx", specifier = ">=0.27.0" },
     { name = "keyring", specifier = ">=25.7.0" },
     { name = "mcp", extras = ["cli"], specifier = ">=1.27.1" },

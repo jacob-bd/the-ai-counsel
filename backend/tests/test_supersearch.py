@@ -48,8 +48,8 @@ def services(monkeypatch, tmp_path):
         ],
         "hn.algolia.com": '{"hits":[{"title":"Discussion","objectID":"101"}]}',
         "api.github.com": """{"items":[
-            {"full_name":"example/project","html_url":"https://example.org/project"},
-            {"full_name":"example/second","html_url":"https://example.org/second"}
+            {"private":false,"full_name":"example/project","html_url":"https://example.org/project"},
+            {"private":false,"full_name":"example/second","html_url":"https://example.org/second"}
         ]}""",
         "export.arxiv.org": """<feed xmlns="http://www.w3.org/2005/Atom">
             <entry><id>http://arxiv.org/abs/1234.56789</id><title>Paper A</title>
@@ -147,7 +147,8 @@ async def test_supersearch_result_cap(services, limit):
 async def test_supersearch_coverage(services, state):
     _, responses = services
     if state == "no_results":
-        responses.update({"export.arxiv.org": "<feed/>", "api.semanticscholar.org": '{"data":[]}'})
+        responses["export.arxiv.org"] = '<feed xmlns="http://www.w3.org/2005/Atom"/>'
+        responses["api.semanticscholar.org"] = '{"data":[]}'
     else:
         responses["api.semanticscholar.org"] = None
         if state == "unavailable":
@@ -160,6 +161,15 @@ async def test_supersearch_coverage(services, state):
         assert "Semantic Scholar failed" in context and "Paper A" in context
     else:
         assert "URL:" not in context
+
+
+async def test_supersearch_malformed_feed_is_not_an_empty_search(services):
+    _, responses = services
+    responses["export.arxiv.org"] = "<feed/>"
+    responses["api.semanticscholar.org"] = '{"data":[]}'
+    result = await search.perform_web_search("Voyager", provider=search.SearchProvider.SUPERSEARCH)
+    assert "SuperSearch (unavailable)" in result["results"]
+    assert "arXiv failed" in result["results"]
 
 
 @pytest.mark.parametrize("ids", [None, [], ["hn", "hn"], ["HN"], ["unknown"], ["twitter"], ["x"], ["searxng"]])
