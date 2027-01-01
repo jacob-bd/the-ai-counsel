@@ -596,7 +596,7 @@ def is_supersearch_available() -> bool:
         return False
     spec = find_spec("supersearch")
     return (
-        package.version == "0.13.2" and spec is not None
+        package.version == "0.14.0" and spec is not None
         and spec.origin == str(package.locate_file("supersearch/__init__.py"))
     )
 
@@ -610,7 +610,7 @@ def supersearch_available_sources() -> list[str]:
         allowed = set(available_sources())
     except ImportError:
         return []
-    # SDK 0.13.2 picks up GITHUB_TOKEN. Requests also loads netrc on its
+    # The SDK picks up GITHUB_TOKEN. Requests also loads netrc on its
     # own. Don't change process-wide settings in a concurrent server.
     if "GITHUB_TOKEN" in os.environ:
         allowed.discard("github")

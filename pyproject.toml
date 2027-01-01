@@ -21,7 +21,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-supersearch = ["hermes-supersearch==0.13.2"]
+supersearch = ["hermes-supersearch==0.14.0"]
 webrouter = ["webrouter==0.18.0; python_version >= '3.11'"]
 
 [project.scripts]
